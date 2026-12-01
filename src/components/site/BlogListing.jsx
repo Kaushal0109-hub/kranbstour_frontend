@@ -1,15 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Filter, RotateCcw, Search, Sparkles } from "lucide-react";
 import { BlogCard } from "./BlogCard";
-import { blogCategories } from "@/data/blog";
 import { Button } from "@/components/ui/button";
 
-export function BlogListing({ initialArticles = [] }) {
+async function requestArticles(category, search, page, perPage, signal) {
+  const query = new URLSearchParams({ page, per_page: perPage });
+  if (category !== "all") query.set("topic", category);
+  if (search.trim()) query.set("q", search.trim());
+  const response = await fetch("/api/blogs?" + query, { signal });
+  if (!response.ok) throw new Error("Travel stories could not be loaded.");
+  return response.json();
+}
+
+export function BlogListing({ initialArticles = [], categories }) {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [visibleCount, setVisibleCount] = useState(6);
+  const [results, setResults] = useState({ articles: initialArticles.slice(0, 6), total: initialArticles.length });
+  const [loading, setLoading] = useState(false);
+  const [requestError, setRequestError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
+  const pending = useRef(null);
 
   // Read URL query params on mount and listen to search events from hero
   useEffect(() => {
@@ -21,60 +33,64 @@ export function BlogListing({ initialArticles = [] }) {
       if (q) setSearchQuery(q);
 
       const handleCustomSearch = (e) => {
-        if (e.detail?.query) {
-          setSearchQuery(e.detail.query);
-          setVisibleCount(6);
-        }
+        if (typeof e.detail?.query === "string") setSearchQuery(e.detail.query);
       };
       window.addEventListener("kranbs:blog-search", handleCustomSearch);
       return () => window.removeEventListener("kranbs:blog-search", handleCustomSearch);
     }
   }, []);
 
-  // Filter and search logic
-  const filteredArticles = useMemo(() => {
-    let list = [...initialArticles];
-
-    // Filter by Category
-    if (selectedCategory !== "all") {
-      list = list.filter((a) => {
-        if (selectedCategory === "agra") return a.categorySlug === "agra" || a.destination === "Agra";
-        if (selectedCategory === "delhi") return a.categorySlug === "delhi" || a.destination === "Delhi";
-        if (selectedCategory === "jaipur") return a.categorySlug === "jaipur" || a.destination === "Jaipur";
-        if (selectedCategory === "golden-triangle") return a.categorySlug === "golden-triangle" || a.destination === "Golden Triangle";
-        if (selectedCategory === "travel-tips") return a.categorySlug === "travel-tips" || a.category === "Travel Tips";
-        if (selectedCategory === "travel-guides") return a.categorySlug === "travel-guides" || a.category === "Travel Guides";
-        if (selectedCategory === "heritage-culture") return a.categorySlug === "heritage-culture" || a.category === "Heritage & Culture";
-        return true;
-      });
-    }
-
-    // Filter by Search Query
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      list = list.filter((a) => {
-        return (
-          a.title.toLowerCase().includes(q) ||
-          a.subtitle.toLowerCase().includes(q) ||
-          a.excerpt.toLowerCase().includes(q) ||
-          a.category.toLowerCase().includes(q) ||
-          a.destination.toLowerCase().includes(q) ||
-          a.tags.some((t) => t.toLowerCase().includes(q))
-        );
-      });
-    }
-
-    return list;
-  }, [initialArticles, selectedCategory, searchQuery]);
-
-  const displayedArticles = filteredArticles.slice(0, visibleCount);
-  const hasMore = visibleCount < filteredArticles.length;
   const hasActiveFilters = selectedCategory !== "all" || searchQuery.trim() !== "";
+  const displayedArticles = results.articles;
+  const hasMore = displayedArticles.length < results.total;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    pending.current?.abort();
+    pending.current = controller;
+    setRequestError("");
+    if (!hasActiveFilters && retryCount === 0) {
+      setResults({ articles: initialArticles.slice(0, 6), total: initialArticles.length });
+      setLoading(false);
+      return () => pending.current?.abort();
+    }
+
+    setLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const page = await requestArticles(selectedCategory, searchQuery, 1, 6, controller.signal);
+        if (!controller.signal.aborted) setResults({ articles: page.data, total: page.meta.total });
+      } catch (error) {
+        if (!controller.signal.aborted) setRequestError(error.message);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      pending.current?.abort();
+    };
+  }, [selectedCategory, searchQuery, hasActiveFilters, initialArticles, retryCount]);
+
+  async function loadMore() {
+    const controller = new AbortController();
+    pending.current?.abort();
+    pending.current = controller;
+    setLoading(true);
+    setRequestError("");
+    try {
+      const page = await requestArticles(selectedCategory, searchQuery, Math.floor(displayedArticles.length / 3) + 1, 3, controller.signal);
+      if (!controller.signal.aborted) setResults({ articles: [...displayedArticles, ...page.data], total: page.meta.total });
+    } catch (error) {
+      if (!controller.signal.aborted) setRequestError(error.message);
+    } finally {
+      if (!controller.signal.aborted) setLoading(false);
+    }
+  }
 
   const resetFilters = () => {
     setSelectedCategory("all");
     setSearchQuery("");
-    setVisibleCount(6);
   };
 
   return (
@@ -102,7 +118,7 @@ export function BlogListing({ initialArticles = [] }) {
               <Filter className="h-3.5 w-3.5" /> Filter by Category:
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {blogCategories.map((cat) => {
+              {categories.map((cat) => {
                 const isActive = selectedCategory === cat.id;
                 return (
                   <button
@@ -110,8 +126,7 @@ export function BlogListing({ initialArticles = [] }) {
                     type="button"
                     onClick={() => {
                       setSelectedCategory(cat.id);
-                      setVisibleCount(6);
-                    }}
+                                      }}
                     className={`rounded-full px-4 py-2 font-display text-xs sm:text-sm font-semibold transition-all ${
                       isActive
                         ? "bg-saffron text-paper shadow-saffron"
@@ -135,8 +150,7 @@ export function BlogListing({ initialArticles = [] }) {
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
-                  setVisibleCount(6);
-                }}
+                              }}
                 placeholder="Filter articles by title, monument or keyword..."
                 className="w-full rounded-full bg-paper pl-10 pr-4 py-2 text-xs sm:text-sm border border-royal/15 text-royal placeholder:text-royal/40 focus:outline-none focus:ring-2 focus:ring-saffron"
               />
@@ -145,7 +159,7 @@ export function BlogListing({ initialArticles = [] }) {
             <div className="flex items-center justify-between w-full sm:w-auto gap-4 text-xs font-semibold text-royal/70">
               <span>
                 Showing <strong className="text-royal font-display">{displayedArticles.length}</strong> of{" "}
-                <strong className="text-royal font-display">{filteredArticles.length}</strong> stories
+                <strong className="text-royal font-display">{results.total}</strong> stories
               </span>
 
               {hasActiveFilters && (
@@ -161,11 +175,15 @@ export function BlogListing({ initialArticles = [] }) {
           </div>
         </div>
 
+        {loading && <p role="status" className="mt-4 text-sm text-royal">Loading stories…</p>}
+        {requestError && <p role="alert" className="mt-4 text-sm text-royal">
+          {requestError} <button type="button" className="underline" onClick={() => setRetryCount((count) => count + 1)}>Try again</button>
+        </p>}
         {/* Articles 3-Column Grid */}
         {displayedArticles.length > 0 ? (
           <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {displayedArticles.map((article) => (
-              <BlogCard key={article.id} article={article} />
+              <BlogCard key={article.slug} article={article} />
             ))}
           </div>
         ) : (
@@ -193,10 +211,11 @@ export function BlogListing({ initialArticles = [] }) {
           <div className="mt-12 text-center">
             <Button
               type="button"
-              onClick={() => setVisibleCount((prev) => prev + 3)}
+              onClick={loadMore}
+              disabled={loading}
               className="rounded-full bg-royal hover:bg-saffron text-paper font-display text-sm font-bold px-8 py-3 shadow-soft transition-all"
             >
-              Load More Stories ({filteredArticles.length - visibleCount} remaining)
+              Load More Stories ({results.total - displayedArticles.length} remaining)
             </Button>
           </div>
         )}

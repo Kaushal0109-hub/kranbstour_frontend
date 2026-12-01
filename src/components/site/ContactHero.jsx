@@ -3,8 +3,10 @@ import { ArrowDown, ArrowUpRight, Compass, MapPin, Sparkles } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { Cloud, LetsGoSticker, PaperPlane } from "./Decor";
 import { images } from "@/data/tours";
+import { SiteText } from "./SiteContent";
 
-export function ContactHero() {
+
+export function ContactHero({ content }) {
   return (
     <section className="relative overflow-hidden bg-pastel-gradient pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-24 border-b border-royal/10">
       {/* Decorative floating clouds & plane */}
@@ -21,16 +23,11 @@ export function ContactHero() {
           {/* Left Column: Headline and Call-to-actions */}
           <div className="space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full bg-saffron/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-saffron-deep">
-              <Compass className="h-3.5 w-3.5" />
-              WE&apos;D LOVE TO HEAR FROM YOU
-            </div>
+              <Compass className="h-3.5 w-3.5" /><SiteText section="contact-hero" field="we-d-love-to-hear-from-you">{"WE'D LOVE TO HEAR FROM YOU"}</SiteText></div>
 
             <div>
-              <h1 className="font-display text-4xl font-extrabold leading-[1.12] text-royal sm:text-5xl lg:text-6xl">
-                Let&apos;s Plan Your{" "}
-                <span className="text-saffron relative inline-block">
-                  Next Adventure!
-                  <svg
+              <h1 className="font-display text-4xl font-extrabold leading-[1.12] text-royal sm:text-5xl lg:text-6xl"><SiteText section="contact-hero" field="let-s-plan-your">{"Let's Plan Your"}</SiteText>{" "}
+                <span className="text-saffron relative inline-block"><SiteText section="contact-hero" field="next-adventure">{"Next Adventure!"}</SiteText><svg
                     aria-hidden
                     viewBox="0 0 100 20"
                     preserveAspectRatio="none"
@@ -46,26 +43,18 @@ export function ContactHero() {
                   </svg>
                 </span>
               </h1>
-              <p className="hand mt-2 text-2xl text-royal/70 sm:text-3xl">
-                Personalized travel design for Agra, Delhi & Jaipur
-              </p>
+              <p className="hand mt-2 text-2xl text-royal/70 sm:text-3xl"><SiteText section="contact-hero" field="personalized-travel-design-for-agra-delhi-jaipur">{"Personalized travel design for Agra, Delhi & Jaipur"}</SiteText></p>
             </div>
 
-            <p className="max-w-xl text-base leading-relaxed text-foreground/85 sm:text-lg">
-              Have a question, need help choosing a tour, or want to plan a memorable journey through
-              Agra, Delhi, and Jaipur? Our team is here to help you create the perfect travel
-              experience.
-            </p>
+            <p className="max-w-xl text-base leading-relaxed text-foreground/85 sm:text-lg"><SiteText section="contact-hero" field="have-a-question-need-help-choosing-a">{"Have a question, need help choosing a tour, or want to plan a memorable journey through Agra, Delhi, and Jaipur? Our team is here to help you create the perfect travel experience."}</SiteText></p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Button asChild variant="saffron" size="pill-lg" className="shadow-saffron">
-                <a href="#enquiry-form">
-                  Send an Enquiry <ArrowDown className="h-4 w-4" />
+                <a href={content?.enquiryFormUrl || "#enquiry-form"}><SiteText section="contact-hero" field="send-an-enquiry">{"Send an Enquiry"}</SiteText>{" "}<ArrowDown className="h-4 w-4" />
                 </a>
               </Button>
               <Button asChild variant="outline-royal" size="pill-lg">
-                <Link href="/golden-triangle-tours">
-                  Explore Our Tours <ArrowUpRight className="h-4 w-4" />
+                <Link href={content?.goldenTriangleToursUrl || "/golden-triangle-tours"}><SiteText section="contact-hero" field="explore-our-tours">{"Explore Our Tours"}</SiteText>{" "}<ArrowUpRight className="h-4 w-4" />
                 </Link>
               </Button>
             </div>
@@ -73,7 +62,7 @@ export function ContactHero() {
             {/* Quick response note */}
             <div className="flex items-center gap-2 pt-2 text-xs font-medium text-foreground/75">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Travel desk active now • Responses typically within a few hours</span>
+              <span><SiteText section="contact-hero" field="travel-desk-active-now-responses-typically-within">{"Travel desk active now • Responses typically within a few hours"}</SiteText></span>
             </div>
           </div>
 
@@ -99,37 +88,34 @@ export function ContactHero() {
               {/* Main Photo: Taj Mahal */}
               <div className="absolute top-0 right-4 w-[62%] aspect-[4/3] rounded-[2rem] overflow-hidden border-4 border-paper shadow-photo rotate-[2deg] hover:rotate-0 transition-transform duration-500 z-10">
                 <img
-                  src={images.tajGoldenHour}
+                  src={content?.tajGoldenHourImage || images.tajGoldenHour}
                   alt="Taj Mahal Agra"
                   className="h-full w-full object-cover"
                 />
                 <div className="absolute bottom-2.5 left-3 flex items-center gap-1 rounded-full bg-paper/90 px-2.5 py-0.5 text-[0.68rem] font-bold text-royal shadow-xs">
-                  <MapPin className="h-3 w-3 text-saffron" /> Agra • Taj Mahal
-                </div>
+                  <MapPin className="h-3 w-3 text-saffron" />{" "}<SiteText section="contact-hero" field="agra-taj-mahal">{"Agra • Taj Mahal"}</SiteText></div>
               </div>
 
               {/* Supporting Photo 1: Hawa Mahal Jaipur */}
               <div className="absolute bottom-4 left-0 w-[50%] aspect-[4/3] rounded-[2rem] overflow-hidden border-4 border-paper shadow-photo rotate-[-4deg] hover:rotate-0 transition-transform duration-500 z-20">
                 <img
-                  src={images.hawaMahal}
+                  src={content?.hawaMahalImage || images.hawaMahal}
                   alt="Hawa Mahal Jaipur"
                   className="h-full w-full object-cover"
                 />
                 <div className="absolute bottom-2.5 left-3 flex items-center gap-1 rounded-full bg-paper/90 px-2.5 py-0.5 text-[0.68rem] font-bold text-royal shadow-xs">
-                  <MapPin className="h-3 w-3 text-saffron" /> Jaipur • Pink City
-                </div>
+                  <MapPin className="h-3 w-3 text-saffron" />{" "}<SiteText section="contact-hero" field="jaipur-pink-city">{"Jaipur • Pink City"}</SiteText></div>
               </div>
 
               {/* Supporting Photo 2: India Gate Delhi */}
               <div className="absolute top-1/4 left-[34%] w-[38%] aspect-[4/3] rounded-2xl overflow-hidden border-4 border-paper shadow-photo rotate-[5deg] hover:rotate-0 transition-transform duration-500 z-15 hidden sm:block">
                 <img
-                  src={images.indiaGate}
+                  src={content?.indiaGateImage || images.indiaGate}
                   alt="India Gate Delhi"
                   className="h-full w-full object-cover"
                 />
                 <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-paper/90 px-2 py-0.5 text-[0.65rem] font-bold text-royal shadow-xs">
-                  <MapPin className="h-2.5 w-2.5 text-saffron" /> Delhi
-                </div>
+                  <MapPin className="h-2.5 w-2.5 text-saffron" />{" "}<SiteText section="contact-hero" field="delhi">{"Delhi"}</SiteText></div>
               </div>
 
               {/* Floating "Let's Go!" travel sticker */}

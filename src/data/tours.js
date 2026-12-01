@@ -1411,16 +1411,7 @@ const rawPackages = [
   },
 ];
 
-export const formatPrice = (value) => {
-  if (value === undefined || value === null || isNaN(value)) {
-    return "Enquire for Price";
-  }
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(value);
-};
+export { formatMoney as formatPrice, DEFAULT_CURRENCY } from "@/lib/money";
 
 export const slugMap = {
   // Agra

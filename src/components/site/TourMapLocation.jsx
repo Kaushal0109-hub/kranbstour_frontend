@@ -26,6 +26,11 @@ export function TourMapLocation({ tour }) {
           </div>
         )}
 
+        {tour.mapQuery && (
+          <a className="mt-4 inline-block font-semibold text-royal underline" href={"https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(tour.mapQuery)}>
+            View location on Google Maps
+          </a>
+        )}
         {/* Visual Route Corridor */}
         {isGoldenTriangle ? (
           <div className="mt-6 space-y-4">

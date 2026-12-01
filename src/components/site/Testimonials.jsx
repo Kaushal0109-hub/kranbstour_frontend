@@ -7,6 +7,8 @@ import { ArrowLeft, ArrowRight, Quote, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Cloud, Squiggle } from "./Decor";
 import { Reveal } from "./Reveal";
+import { SiteText } from "./SiteContent";
+
 
 const testimonials = [
   {
@@ -65,7 +67,7 @@ const initials = (name) =>
     .map((n) => n[0])
     .join("");
 
-export function Testimonials() {
+export function Testimonials({ testimonials: stories = testimonials }) {
   const [ref, api] = useEmblaCarousel({ align: "start", loop: true });
   const [selected, setSelected] = useState(0);
   const [snaps, setSnaps] = useState([]);
@@ -93,12 +95,9 @@ export function Testimonials() {
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
         <Reveal className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <p className="hand text-3xl text-saffron sm:text-4xl">Traveller stories</p>
-            <h2 className="mt-2 text-[2.5rem] leading-[1.02] font-bold sm:text-6xl">
-              Happy Travellers,{" "}
-              <span className="relative inline-block text-saffron">
-                Beautiful Memories
-                <Squiggle className="absolute -bottom-2 left-0 h-3 w-full" />
+            <p className="hand text-3xl text-saffron sm:text-4xl"><SiteText section="testimonials" field="traveller-stories">{"Traveller stories"}</SiteText></p>
+            <h2 className="mt-2 text-[2.5rem] leading-[1.02] font-bold sm:text-6xl"><SiteText section="testimonials" field="happy-travellers">{"Happy Travellers,"}</SiteText>{" "}
+              <span className="relative inline-block text-saffron"><SiteText section="testimonials" field="beautiful-memories">{"Beautiful Memories"}</SiteText><Squiggle className="absolute -bottom-2 left-0 h-3 w-full" />
               </span>
             </h2>
           </div>
@@ -125,9 +124,9 @@ export function Testimonials() {
         <Reveal delay={120} className="mt-10">
           <div ref={ref} className="-m-4 overflow-hidden p-4">
             <div className="-mr-4 flex">
-              {testimonials.map((t) => (
+              {stories.map((t) => (
                 <div
-                  key={t.name}
+                  key={t.slug ?? t.name}
                   className="min-w-0 shrink-0 grow-0 basis-[88%] pr-4 sm:basis-1/2 lg:basis-1/4"
                 >
                   <figure
@@ -137,8 +136,8 @@ export function Testimonials() {
                     )}
                   >
                     <Quote className="absolute top-5 right-5 h-9 w-9 fill-current text-paper" />
-                    <div className="flex gap-0.5 text-saffron" aria-label="Rated 5 out of 5">
-                      {Array.from({ length: 5 }).map((_, s) => (
+                    <div className="flex gap-0.5 text-saffron" aria-label={`Rated ${t.rating ?? 5} out of 5`}>
+                      {Array.from({ length: t.rating ?? 5 }).map((_, s) => (
                         <Star key={s} className="h-4 w-4 fill-current" />
                       ))}
                     </div>

@@ -1,9 +1,7 @@
 import { DestinationPageTemplate } from "@/components/site/DestinationPageTemplate";
+import { destinationMetadata } from "@/lib/destination-metadata";
 
-// ISR: Cache and revalidate every 1 hour (Option B)
-export const revalidate = 3600;
-
-export const metadata = {
+const defaultMetadata = {
   title: "Golden Triangle Tour Packages (Delhi, Agra, Jaipur) | KranbsTour",
   description:
     "Book complete multi-day Golden Triangle tours combining Delhi, Agra, and Jaipur. 3-day, 4-day, and 5-day itineraries with private chauffeurs and handpicked luxury hotels.",
@@ -18,6 +16,10 @@ export const metadata = {
     canonical: "/golden-triangle-tours",
   },
 };
+
+export function generateMetadata() {
+  return destinationMetadata("golden-triangle", defaultMetadata);
+}
 
 export default function GoldenTriangleToursPage() {
   return <DestinationPageTemplate destinationKey="golden-triangle" />;

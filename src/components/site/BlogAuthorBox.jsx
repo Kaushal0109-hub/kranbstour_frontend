@@ -9,7 +9,7 @@ export function BlogAuthorBox({ author }) {
       <div className="flex items-start sm:items-center gap-4">
         {/* Author Avatar */}
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-saffron bg-ivory">
-          <Image
+          <Image unoptimized
             src={author.avatar || "/avatars/avatar-1.jpg"}
             alt={author.name}
             fill

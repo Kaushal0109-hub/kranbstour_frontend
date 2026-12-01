@@ -3,8 +3,10 @@ import { Car, Compass, Heart, Landmark } from "lucide-react";
 import { images } from "@/data/tours";
 import { Cloud, LocationBadge, PaperPlane, RingSticker, Squiggle } from "./Decor";
 import { Reveal } from "./Reveal";
+import { SiteText } from "./SiteContent";
 
-const features = [
+
+const defaultFeatures = [
   {
     icon: Compass,
     title: "Personalized Travel Experiences",
@@ -35,7 +37,8 @@ const features = [
   },
 ];
 
-export function WhyChoose() {
+export function WhyChoose({ content }) {
+  const features = (content?.features ?? defaultFeatures).map((item, index) => ({ ...defaultFeatures[index % defaultFeatures.length], ...item }));
   return (
     <section id="why" className="relative overflow-hidden bg-pastel-gradient py-20 sm:py-28">
       <Cloud className="pointer-events-none absolute top-12 left-0 w-40 animate-cloud opacity-90" />
@@ -45,7 +48,7 @@ export function WhyChoose() {
           <div className="absolute inset-x-[8%] top-[6%] bottom-0 rounded-full bg-paper/60" />
           <figure className="group absolute top-0 left-[6%] h-[86%] w-[62%] overflow-hidden arch border-[6px] border-paper shadow-photo">
             <img
-              src={images.amberFort}
+              src={content?.amberFortImage || images.amberFort}
               alt="Amber Fort above Maota Lake in Jaipur"
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-110"
@@ -58,7 +61,7 @@ export function WhyChoose() {
           </figure>
           <figure className="group absolute right-0 bottom-0 h-[52%] w-[44%] animate-float-slow overflow-hidden rounded-[2rem] border-[6px] border-paper shadow-photo">
             <img
-              src={images.tajMahal}
+              src={content?.tajMahalImage || images.tajMahal}
               alt="The Taj Mahal in Agra"
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-[1400ms] group-hover:scale-110"
@@ -70,18 +73,12 @@ export function WhyChoose() {
 
         <div>
           <Reveal>
-            <p className="hand text-3xl text-saffron sm:text-4xl">Why KranbsTour</p>
-            <h2 className="mt-2 text-[2.6rem] leading-[1.02] font-bold sm:text-6xl">
-              Why Travel With{" "}
-              <span className="relative inline-block text-saffron">
-                KranbsTour?
-                <Squiggle className="absolute -bottom-2 left-0 h-3 w-full" />
+            <p className="hand text-3xl text-saffron sm:text-4xl"><SiteText section="why-choose" field="why-kranbstour">{"Why KranbsTour"}</SiteText></p>
+            <h2 className="mt-2 text-[2.6rem] leading-[1.02] font-bold sm:text-6xl"><SiteText section="why-choose" field="why-travel-with">{"Why Travel With"}</SiteText>{" "}
+              <span className="relative inline-block text-saffron"><SiteText section="why-choose" field="kranbstour">{"KranbsTour?"}</SiteText><Squiggle className="absolute -bottom-2 left-0 h-3 w-full" />
               </span>
             </h2>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/70">
-              We are a team of travel enthusiasts rooted in Agra, Delhi and Jaipur, sharing the
-              stories, flavours and wonders of our home with travellers from around the world.
-            </p>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink/70"><SiteText section="why-choose" field="we-are-a-team-of-travel-enthusiasts">{"We are a team of travel enthusiasts rooted in Agra, Delhi and Jaipur, sharing the stories, flavours and wonders of our home with travellers from around the world."}</SiteText></p>
           </Reveal>
 
           <ul className="mt-10 grid gap-4 sm:grid-cols-2">

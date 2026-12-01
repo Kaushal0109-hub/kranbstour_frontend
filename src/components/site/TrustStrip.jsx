@@ -1,8 +1,11 @@
 import { Car, Compass, Headset, Landmark } from "lucide-react";
 
+import { Squiggle } from "./Decor";
 import { Reveal } from "./Reveal";
+import { SiteText } from "./SiteContent";
 
-const indicators = [
+
+const defaultIndicators = [
   {
     icon: Compass,
     title: "Personalized Tours",
@@ -30,35 +33,33 @@ const indicators = [
 ];
 
 /** "Travel With Confidence" — neutral trust indicators (no invented partners or stats). */
-export function TrustStrip() {
+export function TrustStrip({ content }) {
+  const indicators = (content?.indicators ?? defaultIndicators).map((item, index) => ({ ...defaultIndicators[index % defaultIndicators.length], ...item }));
   return (
-    <section aria-labelledby="trust-heading" className="relative bg-paper py-16 sm:py-20 hidden md:block">
+    <section aria-labelledby="trust-heading" className="bg-paper py-12 sm:py-16 lg:py-20">
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
-        <Reveal className="grid items-center gap-10 lg:grid-cols-[0.9fr_2fr]">
+        <Reveal className="grid items-center gap-7 rounded-[2rem] border border-royal/10 bg-cream p-5 sm:gap-9 sm:rounded-[2.5rem] sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.25fr)] lg:p-10">
           <div>
-            <p className="hand text-3xl text-saffron">Why people book with us</p>
-            <h2 id="trust-heading" className="mt-2 text-4xl font-bold sm:text-5xl">
-              Travel With Confidence
-            </h2>
-            <p className="mt-4 max-w-md leading-relaxed text-muted-foreground">
-              Reliable, thoughtfully planned journeys through Agra, Delhi and Jaipur — so you can
-              simply enjoy every moment.
-            </p>
+            <p className="hand text-2xl text-saffron-deep sm:text-3xl"><SiteText section="trust-strip" field="why-people-book-with-us">{"Why people book with us"}</SiteText></p>
+            <h2 id="trust-heading" className="mt-2 text-4xl leading-[1.05] font-bold text-balance sm:text-5xl"><SiteText section="trust-strip" field="travel-with-confidence">{"Travel With Confidence"}</SiteText></h2>
+            <Squiggle className="mt-3 h-2 w-20 text-saffron" />
+            <p className="mt-3 max-w-md text-base leading-relaxed text-ink/75"><SiteText section="trust-strip" field="reliable-thoughtfully-planned-journeys-through-agra-delhi">{"Reliable, thoughtfully planned journeys through Agra, Delhi and Jaipur — so you can simply enjoy every moment."}</SiteText></p>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {indicators.map((item, i) => (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {indicators.map((item) => (
               <li
                 key={item.title}
-                className="group rounded-[1.75rem] border border-border bg-paper p-5 transition-all duration-500 hover:-translate-y-1.5 hover:border-transparent hover:shadow-lift"
-                style={{ transitionDelay: `${i * 40}ms` }}
+                className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 rounded-[1.5rem] border border-royal/10 bg-paper p-4 shadow-soft sm:p-5 xl:grid-cols-1 xl:content-start xl:gap-y-4"
               >
                 <span
-                  className={`grid h-14 w-14 place-items-center rounded-2xl ${item.tone} transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-110`}
+                  className={`grid size-12 place-items-center rounded-2xl ${item.tone}`}
                 >
-                  <item.icon className="h-6 w-6" />
+                  <item.icon aria-hidden="true" className="size-6" />
                 </span>
-                <h3 className="mt-5 text-lg font-semibold">{item.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{item.text}</p>
+                <div>
+                  <h3 className="text-lg leading-snug font-bold">{item.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink/75">{item.text}</p>
+                </div>
               </li>
             ))}
           </ul>

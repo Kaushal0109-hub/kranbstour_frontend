@@ -8,7 +8,7 @@ export function TourGallery({ gallery = [], tourTitle = "Tour Photography" }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [mobileIndex, setMobileIndex] = useState(0);
 
-  const images = gallery.length > 0 ? gallery : [];
+  const images = gallery.map((image) => typeof image === "string" ? { src: image } : image).filter((image) => image?.src);
 
   // Keyboard navigation for lightbox
   useEffect(() => {
@@ -49,8 +49,8 @@ export function TourGallery({ gallery = [], tourTitle = "Tour Photography" }) {
             className="md:col-span-2 md:row-span-2 relative overflow-hidden cursor-pointer group bg-mint/20"
           >
             <img
-              src={mainImage}
-              alt={`${tourTitle} - Main View`}
+              src={mainImage.src}
+              alt={mainImage.alt || `${tourTitle} - Main View`}
               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-royal/10 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -67,8 +67,8 @@ export function TourGallery({ gallery = [], tourTitle = "Tour Photography" }) {
               className="relative overflow-hidden cursor-pointer group bg-mint/20"
             >
               <img
-                src={img}
-                alt={`${tourTitle} - Photo ${idx + 2}`}
+                src={img.src}
+                alt={img.alt || `${tourTitle} - Photo ${idx + 2}`}
                 className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 loading="lazy"
               />
@@ -91,8 +91,8 @@ export function TourGallery({ gallery = [], tourTitle = "Tour Photography" }) {
         <div className="md:hidden relative rounded-2xl overflow-hidden shadow-soft">
           <div className="relative aspect-[16/11] bg-mint/20">
             <img
-              src={images[mobileIndex]}
-              alt={`${tourTitle} - Image ${mobileIndex + 1}`}
+              src={images[mobileIndex]?.src}
+              alt={images[mobileIndex]?.alt || `${tourTitle} - Image ${mobileIndex + 1}`}
               onClick={() => openLightboxAt(mobileIndex)}
               className="h-full w-full object-cover cursor-pointer"
             />
@@ -187,8 +187,8 @@ export function TourGallery({ gallery = [], tourTitle = "Tour Photography" }) {
             </button>
 
             <img
-              src={images[currentIndex]}
-              alt={`${tourTitle} - Photo ${currentIndex + 1}`}
+              src={images[currentIndex]?.src}
+              alt={images[currentIndex]?.alt || `${tourTitle} - Photo ${currentIndex + 1}`}
               className="max-h-[72vh] max-w-[90vw] object-contain rounded-2xl shadow-2xl"
             />
 
@@ -213,7 +213,7 @@ export function TourGallery({ gallery = [], tourTitle = "Tour Photography" }) {
                   currentIndex === i ? "border-saffron scale-105" : "border-transparent opacity-60 hover:opacity-100"
                 }`}
               >
-                <img src={img} alt="" className="h-full w-full object-cover" />
+                <img src={img.src} alt="" className="h-full w-full object-cover" />
               </button>
             ))}
           </div>

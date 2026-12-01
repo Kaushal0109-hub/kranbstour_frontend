@@ -4,10 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
-import { destinations, exploreSpots } from "@/data/tours";
 import { cn } from "@/lib/utils";
 import { Cloud, LocationBadge, Squiggle } from "./Decor";
 import { Reveal } from "./Reveal";
+import { SiteText } from "./SiteContent";
+
 
 const tones = {
   agra: { soft: "bg-mint", strong: "bg-mint-deep" },
@@ -16,11 +17,12 @@ const tones = {
 };
 
 /** "Things to Explore" — three city tabs with featured experiences. */
-export function Destinations() {
+export function Destinations({ destinations, exploreSpots }) {
   const [active, setActive] = useState("agra");
   const city = destinations.find((d) => d.id === active) ?? destinations[0];
-  const spots = exploreSpots[active];
-  const [main, ...rest] = spots;
+  if (!city) return null;
+  const [main, ...rest] = exploreSpots[city.id] ?? [];
+  if (!main) return null;
 
   return (
     <section id="destinations" className="relative overflow-hidden bg-cream py-20 sm:py-28">
@@ -30,15 +32,10 @@ export function Destinations() {
       <div className="relative mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
         <Reveal className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
-            <p className="hand text-3xl text-saffron sm:text-4xl">Pick a city, any city</p>
-            <h2 className="mt-2 text-[2.5rem] leading-[1.02] font-bold sm:text-6xl">
-              Things to Explore in Your{" "}
-              <span className="relative inline-block text-saffron">
-                Favourite
-                <Squiggle className="absolute -bottom-3 left-0 h-3 w-full" />
-              </span>{" "}
-              Destination
-            </h2>
+            <p className="hand text-3xl text-saffron sm:text-4xl"><SiteText section="destinations" field="pick-a-city-any-city">{"Pick a city, any city"}</SiteText></p>
+            <h2 className="mt-2 text-[2.5rem] leading-[1.02] font-bold sm:text-6xl"><SiteText section="destinations" field="things-to-explore-in-your">{"Things to Explore in Your"}</SiteText>{" "}
+              <span className="relative inline-block text-saffron"><SiteText section="destinations" field="favourite">{"Favourite"}</SiteText><Squiggle className="absolute -bottom-3 left-0 h-3 w-full" />
+              </span>{" "}<SiteText section="destinations" field="destination">{"Destination"}</SiteText></h2>
           </div>
 
           <div
@@ -109,9 +106,7 @@ export function Destinations() {
                 <Link
                   href={`/${city.id}-tours`}
                   className="mt-6 inline-flex items-center gap-3 rounded-full bg-paper py-2 pr-2 pl-6 font-display font-semibold text-royal transition-all duration-300 hover:gap-4 hover:bg-saffron hover:text-paper"
-                >
-                  Explore {city.city} Tours
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-saffron text-paper">
+                ><SiteText section="destinations" field="explore">{"Explore"}</SiteText>{" "}{city.city}{" "}<SiteText section="destinations" field="tours">{"Tours"}</SiteText><span className="grid h-9 w-9 place-items-center rounded-full bg-saffron text-paper">
                     <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </Link>
@@ -124,7 +119,7 @@ export function Destinations() {
               key={spot.title}
               className={cn(
                 "group relative flex animate-pop flex-col rounded-[2.5rem] p-3 transition-transform duration-500 hover:-translate-y-2",
-                tones[active].soft,
+                (tones[city.id] ?? tones.agra).soft,
                 i === 0 ? "[animation-delay:120ms] lg:mt-10" : "[animation-delay:240ms]",
               )}
             >
@@ -142,7 +137,7 @@ export function Destinations() {
                   <span
                     className={cn(
                       "grid h-10 w-10 shrink-0 place-items-center rounded-full text-paper transition-transform duration-500 group-hover:rotate-45",
-                      tones[active].strong,
+                      (tones[city.id] ?? tones.agra).strong,
                     )}
                   >
                     <ArrowUpRight className="h-4 w-4" />

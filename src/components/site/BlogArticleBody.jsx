@@ -82,6 +82,11 @@ export function BlogArticleBody({ sections = [], destination = "Agra" }) {
                 ))}
             </div>
 
+            {sec.bodyHtml && (
+              <div className="space-y-3 text-[16px] leading-[1.75] [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6"
+                dangerouslySetInnerHTML={{ __html: sec.bodyHtml }} />
+            )}
+
             {/* Inline Editorial Photograph */}
             {inlinePhoto && inlinePhoto.src && (
               <figure className="my-6 overflow-hidden">

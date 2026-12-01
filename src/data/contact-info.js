@@ -27,10 +27,10 @@ export const contactConfig = {
   ],
 };
 
-export const getWhatsAppUrl = (message = "Hello KranbsTour, I would like to enquire about your tour packages.") => {
-  return `https://wa.me/${contactConfig.whatsappNumber}?text=${encodeURIComponent(message)}`;
+export const getWhatsAppUrl = (message = "Hello KranbsTour, I would like to enquire about your tour packages.", config = contactConfig) => {
+  return `https://wa.me/${config.whatsappNumber}?text=${encodeURIComponent(message)}`;
 };
 
-export const getMailtoUrl = (subject = "Tour Enquiry - KranbsTour", body = "") => {
-  return `mailto:${contactConfig.email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
+export const getMailtoUrl = (subject = "Tour Enquiry - KranbsTour", body = "", config = contactConfig) => {
+  return `mailto:${config.email}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
 };

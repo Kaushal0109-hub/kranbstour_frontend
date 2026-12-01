@@ -1,7 +1,8 @@
-const words = ["Agra", "Delhi", "Jaipur", "Golden Triangle"];
+const defaultWords = ["Agra", "Delhi", "Jaipur", "Golden Triangle"];
 
 /** Saffron strip of destination names right after the hero. */
-export function Marquee() {
+export function Marquee({ content }) {
+  const words = content?.words ?? defaultWords;
   const row = [...words, ...words, ...words, ...words];
   return (
     <div aria-hidden className="relative z-10 -my-px overflow-hidden bg-saffron py-4 text-royal sm:py-5">

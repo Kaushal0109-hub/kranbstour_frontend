@@ -1,9 +1,7 @@
 import { DestinationPageTemplate } from "@/components/site/DestinationPageTemplate";
+import { destinationMetadata } from "@/lib/destination-metadata";
 
-// ISR: Cache and revalidate every 1 hour (Option B)
-export const revalidate = 3600;
-
-export const metadata = {
+const defaultMetadata = {
   title: "Delhi Tours & Sightseeing Packages | KranbsTour",
   description:
     "Explore Delhi's historic monuments, bustling Old Delhi spice bazaars, UNESCO garden tombs, and grand New Delhi avenues with KranbsTour's private escorted tours.",
@@ -18,6 +16,10 @@ export const metadata = {
     canonical: "/delhi-tours",
   },
 };
+
+export function generateMetadata() {
+  return destinationMetadata("delhi", defaultMetadata);
+}
 
 export default function DelhiToursPage() {
   return <DestinationPageTemplate destinationKey="delhi" />;

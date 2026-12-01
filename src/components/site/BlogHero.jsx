@@ -4,8 +4,10 @@ import { useState } from "react";
 import { BookOpen, Compass, Search } from "lucide-react";
 import { Cloud, PaperPlane, LetsGoSticker } from "./Decor";
 import { images } from "@/data/tours";
+import { SiteText } from "./SiteContent";
 
-export function BlogHero({
+
+export function BlogHero({ content, 
   searchQuery: propQuery,
   onSearchChange,
   onSearchSubmit,
@@ -54,16 +56,11 @@ export function BlogHero({
           {/* Left Column: Heading, Copy, and Search Bar */}
           <div className="space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full bg-saffron/15 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-saffron-deep">
-              <BookOpen className="h-3.5 w-3.5" />
-              TRAVEL STORIES &amp; INSPIRATION
-            </div>
+              <BookOpen className="h-3.5 w-3.5" /><SiteText section="blog-hero" field="travel-stories-inspiration">{"TRAVEL STORIES & INSPIRATION"}</SiteText></div>
 
             <div>
-              <h1 className="font-display text-4xl font-extrabold leading-[1.15] text-royal sm:text-5xl lg:text-6xl">
-                Explore India{" "}
-                <span className="text-saffron relative inline-block">
-                  Through Stories
-                  <svg
+              <h1 className="font-display text-4xl font-extrabold leading-[1.15] text-royal sm:text-5xl lg:text-6xl"><SiteText section="blog-hero" field="explore-india">{"Explore India"}</SiteText>{" "}
+                <span className="text-saffron relative inline-block"><SiteText section="blog-hero" field="through-stories">{"Through Stories"}</SiteText><svg
                     aria-hidden
                     viewBox="0 0 100 20"
                     preserveAspectRatio="none"
@@ -79,16 +76,10 @@ export function BlogHero({
                   </svg>
                 </span>
               </h1>
-              <p className="hand mt-2 text-2xl text-royal/70 sm:text-3xl">
-                Guides, photography secrets &amp; cultural insights
-              </p>
+              <p className="hand mt-2 text-2xl text-royal/70 sm:text-3xl"><SiteText section="blog-hero" field="guides-photography-secrets-cultural-insights">{"Guides, photography secrets & cultural insights"}</SiteText></p>
             </div>
 
-            <p className="max-w-xl text-base leading-relaxed text-foreground/85 sm:text-lg">
-              Discover travel inspiration, destination guides, useful tips, and unforgettable
-              experiences from Agra, Delhi, and Jaipur. Written by local historians and trip
-              designers.
-            </p>
+            <p className="max-w-xl text-base leading-relaxed text-foreground/85 sm:text-lg"><SiteText section="blog-hero" field="discover-travel-inspiration-destination-guides-useful-tips">{"Discover travel inspiration, destination guides, useful tips, and unforgettable experiences from Agra, Delhi, and Jaipur. Written by local historians and trip designers."}</SiteText></p>
 
             {/* Functional Search Bar */}
             <form
@@ -110,14 +101,12 @@ export function BlogHero({
                 <button
                   type="submit"
                   className="btn-shine shrink-0 rounded-full bg-saffron px-6 py-2.5 font-display text-xs sm:text-sm font-bold text-paper shadow-sm transition-all hover:bg-saffron-deep"
-                >
-                  Search
-                </button>
+                ><SiteText section="blog-hero" field="search">{"Search"}</SiteText></button>
               </div>
             </form>
 
             <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-foreground/70">
-              <span className="font-semibold text-royal">Popular topics:</span>
+              <span className="font-semibold text-royal"><SiteText section="blog-hero" field="popular-topics">{"Popular topics:"}</SiteText></span>
               <button
                 type="button"
                 onClick={() => {
@@ -125,9 +114,7 @@ export function BlogHero({
                   handleSearchSubmit("Taj Mahal");
                 }}
                 className="rounded-full bg-paper/80 px-2.5 py-1 text-[0.72rem] font-medium hover:bg-mint transition-colors text-royal"
-              >
-                Taj Mahal Sunrise
-              </button>
+              ><SiteText section="blog-hero" field="taj-mahal-sunrise">{"Taj Mahal Sunrise"}</SiteText></button>
               <button
                 type="button"
                 onClick={() => {
@@ -135,9 +122,7 @@ export function BlogHero({
                   handleSearchSubmit("Delhi");
                 }}
                 className="rounded-full bg-paper/80 px-2.5 py-1 text-[0.72rem] font-medium hover:bg-mint transition-colors text-royal"
-              >
-                Old Delhi Food
-              </button>
+              ><SiteText section="blog-hero" field="old-delhi-food">{"Old Delhi Food"}</SiteText></button>
               <button
                 type="button"
                 onClick={() => {
@@ -145,9 +130,7 @@ export function BlogHero({
                   handleSearchSubmit("Jaipur");
                 }}
                 className="rounded-full bg-paper/80 px-2.5 py-1 text-[0.72rem] font-medium hover:bg-mint transition-colors text-royal"
-              >
-                Jaipur Forts
-              </button>
+              ><SiteText section="blog-hero" field="jaipur-forts">{"Jaipur Forts"}</SiteText></button>
               <button
                 type="button"
                 onClick={() => {
@@ -155,9 +138,7 @@ export function BlogHero({
                   handleSearchSubmit("Golden Triangle");
                 }}
                 className="rounded-full bg-paper/80 px-2.5 py-1 text-[0.72rem] font-medium hover:bg-mint transition-colors text-royal"
-              >
-                Golden Triangle Route
-              </button>
+              ><SiteText section="blog-hero" field="golden-triangle-route">{"Golden Triangle Route"}</SiteText></button>
             </div>
           </div>
 
@@ -181,37 +162,31 @@ export function BlogHero({
               {/* Main Primary Image (Taj Mahal) */}
               <div className="absolute top-4 left-6 w-[62%] aspect-[4/3] rounded-3xl overflow-hidden shadow-photo border-4 border-paper rotate-[-3deg] transition-transform hover:rotate-0 hover:scale-105 duration-500">
                 <img
-                  src={images.tajGoldenHour}
+                  src={content?.tajGoldenHourImage || images.tajGoldenHour}
                   alt="Taj Mahal early morning"
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute bottom-2 left-3 rounded-full bg-paper/90 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-bold text-royal">
-                  Agra • Sunrise
-                </div>
+                <div className="absolute bottom-2 left-3 rounded-full bg-paper/90 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-bold text-royal"><SiteText section="blog-hero" field="agra-sunrise">{"Agra • Sunrise"}</SiteText></div>
               </div>
 
               {/* Secondary Image (Amber Fort / Jaipur) */}
               <div className="absolute top-12 right-2 w-[48%] aspect-[4/3] rounded-3xl overflow-hidden shadow-photo border-4 border-paper rotate-[4deg] transition-transform hover:rotate-0 hover:scale-105 duration-500 z-10">
                 <img
-                  src={images.amberFort}
+                  src={content?.amberFortImage || images.amberFort}
                   alt="Amber Fort Jaipur"
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute bottom-2 left-3 rounded-full bg-paper/90 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-bold text-royal">
-                  Jaipur • Fortresses
-                </div>
+                <div className="absolute bottom-2 left-3 rounded-full bg-paper/90 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-bold text-royal"><SiteText section="blog-hero" field="jaipur-fortresses">{"Jaipur • Fortresses"}</SiteText></div>
               </div>
 
               {/* Tertiary Image (Humayun's Tomb / Delhi) */}
               <div className="absolute bottom-2 left-[20%] w-[50%] aspect-[16/10] rounded-2xl overflow-hidden shadow-card border-4 border-paper rotate-[-2deg] transition-transform hover:rotate-0 hover:scale-105 duration-500 z-20">
                 <img
-                  src={images.humayunsTomb}
+                  src={content?.humayunsTombImage || images.humayunsTomb}
                   alt="Humayun's Tomb Delhi"
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute bottom-2 left-3 rounded-full bg-paper/90 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-bold text-royal">
-                  Delhi • Mughal Legacy
-                </div>
+                <div className="absolute bottom-2 left-3 rounded-full bg-paper/90 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-bold text-royal"><SiteText section="blog-hero" field="delhi-mughal-legacy">{"Delhi • Mughal Legacy"}</SiteText></div>
               </div>
 
               {/* Decorative Travel Sticker */}

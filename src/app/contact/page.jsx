@@ -1,3 +1,5 @@
+import { getCatalog } from "@/lib/travel-catalog";
+import { editorialMetadata } from "@/lib/editorial-metadata";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Breadcrumb } from "@/components/site/Breadcrumb";
@@ -10,10 +12,8 @@ import { ContactLocationSection } from "@/components/site/ContactLocationSection
 import { ContactFaqSection } from "@/components/site/ContactFaqSection";
 import { ContactFinalCta } from "@/components/site/ContactFinalCta";
 
-// ISR: Cache and revalidate every 1 hour (Option B)
-export const revalidate = 3600;
 
-export const metadata = {
+const defaultMetadata = {
   title: "Contact Us — KranbsTour | Plan Your Dream Tour to Agra, Delhi & Jaipur",
   description:
     "Have questions, need help choosing a tour, or want to plan a custom trip to the Taj Mahal, Agra, Delhi, or Jaipur? Contact KranbsTour's dedicated travel team today.",
@@ -29,7 +29,12 @@ export const metadata = {
   },
 };
 
-export default function ContactPage() {
+export function generateMetadata() {
+  return editorialMetadata("contact", defaultMetadata);
+}
+
+export default async function ContactPage() {
+  const { destinations, settings, sections } = await getCatalog();
   const breadcrumbs = [
     {
       label: "Contact Us",
@@ -47,28 +52,28 @@ export default function ContactPage() {
         <Breadcrumb items={breadcrumbs} showRoot={false} />
 
         {/* 1. Travel-Themed Contact Hero */}
-        <ContactHero />
+        {sections["contact-hero"] && <ContactHero content={sections["contact-hero"]} />}
 
         {/* 2. Contact Information Cards */}
-        <ContactInfoCards />
+        {sections["contact-info-cards"] && <ContactInfoCards settings={settings} />}
 
         {/* 3. Main Two-Column Contact Form Section */}
-        <ContactFormSection />
+        {sections["contact-form-section"] && <ContactFormSection destinations={destinations.map(({ id, city }) => ({ id, city }))} content={sections["contact-form-section"]} settings={settings} />}
 
         {/* 4. Quick WhatsApp Enquiry Banner */}
-        <ContactWhatsAppBanner />
+        {sections["contact-whats-app-banner"] && <ContactWhatsAppBanner settings={settings} />}
 
         {/* 5. Destination Help Section */}
-        <ContactDestinationHelp />
+        {sections["contact-destination-help"] && <ContactDestinationHelp />}
 
         {/* 6. Office / Operations Location Section */}
-        <ContactLocationSection />
+        {sections["contact-location-section"] && <ContactLocationSection settings={settings} />}
 
         {/* 7. Contact FAQs Accordion */}
-        <ContactFaqSection />
+        {sections["contact-faq-section"] && <ContactFaqSection content={sections["contact-faq-section"]} />}
 
         {/* 8. Final Encouraging Call to Action */}
-        <ContactFinalCta />
+        {sections["contact-final-cta"] && <ContactFinalCta settings={settings} content={sections["contact-final-cta"]} />}
       </main>
 
       {/* Global Footer */}

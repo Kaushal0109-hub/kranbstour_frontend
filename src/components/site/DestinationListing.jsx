@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { ArrowUpDown, Filter, RotateCcw, Sparkles } from "lucide-react";
 
 import { ListingTourCard } from "./ListingTourCard";
-import { TourDetailsDialog } from "./TourDetailsDialog";
 import { Button } from "@/components/ui/button";
 
 export function DestinationListing({
@@ -12,7 +11,6 @@ export function DestinationListing({
   heading = "Explore Tour Packages",
   intro = "Browse our collection of hand-crafted tour packages.",
 }) {
-  const [selectedTour, setSelectedTour] = useState(null);
   const [durationFilter, setDurationFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [sortBy, setSortBy] = useState("recommended");
@@ -105,7 +103,7 @@ export function DestinationListing({
               {[
                 { label: "All", value: "all" },
                 { label: "Half Day", value: "half-day" },
-                { label: "1 Day (Full)", value: "full-day" },
+                { label: "1 Day (Full)", value: "day" },
                 { label: "Multi-Day", value: "multi-day" },
               ].map((tab) => (
                 <button
@@ -194,11 +192,7 @@ export function DestinationListing({
         {filteredTours.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-6 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
             {displayedTours.map((tour) => (
-              <ListingTourCard
-                key={tour.id}
-                tour={tour}
-                onSelect={(selected) => setSelectedTour(selected)}
-              />
+              <ListingTourCard key={tour.id} tour={tour} />
             ))}
           </div>
         ) : (
@@ -233,15 +227,6 @@ export function DestinationListing({
           </div>
         )}
       </div>
-
-      {/* Tour Details Dialog */}
-      <TourDetailsDialog
-        tour={selectedTour}
-        open={selectedTour !== null}
-        onOpenChange={(open) => {
-          if (!open) setSelectedTour(null);
-        }}
-      />
     </section>
   );
 }

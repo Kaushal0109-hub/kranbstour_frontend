@@ -7,19 +7,17 @@ import { DestinationGuide } from "./DestinationGuide";
 import { FaqAccordion } from "./FaqAccordion";
 import { RelatedDestinations } from "./RelatedDestinations";
 import { DestinationCtaBanner } from "./DestinationCtaBanner";
-import { destinationGuides } from "@/data/destination-guides";
-import { packages } from "@/data/tours";
+import { notFound } from "next/navigation";
+import { getCatalog } from "@/lib/travel-catalog";
 
-export function DestinationPageTemplate({ destinationKey }) {
-  const guideData = destinationGuides[destinationKey];
-
-  if (!guideData) {
-    return null;
-  }
+export async function DestinationPageTemplate({ destinationKey }) {
+  const { destinations, tours: packages, sections } = await getCatalog();
+  const guideData = destinations.find((guide) => guide.id === destinationKey);
+  if (!guideData) notFound();
 
   // Filter packages for this specific destination
   const destinationPackages = packages.filter(
-    (pkg) => pkg.category === destinationKey
+    (pkg) => pkg.destinationSlug === destinationKey
   );
 
   const isGoldenTriangle = destinationKey === "golden-triangle";
@@ -50,8 +48,10 @@ export function DestinationPageTemplate({ destinationKey }) {
           description: pkg.summary || pkg.overview,
           url: `https://kranbstour.com/tours/${pkg.slug}`,
         },
-        price: String(pkg.price || "45").replace(/[^0-9]/g, "") || "45",
-        priceCurrency: "USD",
+        ...(pkg.price != null && Number.isFinite(Number(pkg.price)) && {
+          price: Number(pkg.price),
+          priceCurrency: pkg.currency || "USD",
+        }),
         position: idx + 1,
       })),
     },
@@ -62,7 +62,7 @@ export function DestinationPageTemplate({ destinationKey }) {
       {/* Schema.org Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdDestination) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdDestination).replace(/</g, "\\u003c") }}
       />
 
       {/* KranbsTour Global Header */}
@@ -99,10 +99,10 @@ export function DestinationPageTemplate({ destinationKey }) {
 
         
         {/* Conversion CTA Banner */}
-        <DestinationCtaBanner destinationName={guideData.city} />
+        {sections["destination-cta-banner"] && <DestinationCtaBanner destinationName={guideData.city} />}
 
         {/* Related Destinations */}
-        <RelatedDestinations currentId={destinationKey} />
+        {sections["related-destinations"] && <RelatedDestinations currentId={destinationKey} guides={destinations} linked={guideData.relatedDestinations} />}
 
         {/* Frequently Asked Questions */}
         <FaqAccordion

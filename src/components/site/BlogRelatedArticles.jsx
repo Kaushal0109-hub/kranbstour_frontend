@@ -1,12 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Clock } from "lucide-react";
-import { getRelatedArticles, authors } from "@/data/blog";
 
-export function BlogRelatedArticles({ currentArticle }) {
-  if (!currentArticle) return null;
-
-  const related = getRelatedArticles(currentArticle, 3);
+export function BlogRelatedArticles({ related, authors }) {
   if (!related || related.length === 0) return null;
 
   return (
@@ -45,7 +41,7 @@ export function BlogRelatedArticles({ currentArticle }) {
                   href={articleUrl}
                   className="relative aspect-[16/10] w-full overflow-hidden bg-ivory block"
                 >
-                  <Image
+                  <Image unoptimized
                     src={article.coverImage}
                     alt={article.coverImageAlt || article.title}
                     fill

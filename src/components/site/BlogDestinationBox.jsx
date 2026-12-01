@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Compass, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function BlogDestinationBox({ destinationInfo, destination, categorySlug }) {
+export function BlogDestinationBox({ destinationInfo, destination, categorySlug, destinationPath }) {
   if (!destinationInfo && !destination) return null;
 
   const getListingUrl = (dest) => {
@@ -14,7 +14,7 @@ export function BlogDestinationBox({ destinationInfo, destination, categorySlug 
     return "/#packages";
   };
 
-  const listingUrl = getListingUrl(destination || categorySlug);
+  const listingUrl = destinationPath ? "/" + destinationPath : getListingUrl(destination || categorySlug);
   const destName = destinationInfo?.destination || destination || "India";
 
   return (

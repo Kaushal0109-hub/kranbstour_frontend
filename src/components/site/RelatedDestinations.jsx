@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Compass } from "lucide-react";
 import { images } from "@/data/tours";
+import { SiteText } from "./SiteContent";
+
 
 const destinationCardData = [
   {
@@ -41,22 +43,30 @@ const destinationCardData = [
   },
 ];
 
-export function RelatedDestinations({ currentId }) {
-  const related = destinationCardData.filter((d) => d.id !== currentId);
+export function RelatedDestinations({ currentId, guides, linked }) {
+  const others = guides.filter((guide) => guide.id !== currentId);
+  const selected = linked?.length
+    ? linked.map((id) => others.find((guide) => guide.id === id)).filter(Boolean)
+    : others;
+  const related = selected.map((guide) => ({
+    ...destinationCardData.find((item) => item.id === guide.id),
+    id: guide.id,
+    title: guide.city + " Tours",
+    subtitle: guide.heroHandwriting,
+    description: guide.heroDescription,
+    href: "/" + guide.slug,
+    image: guide.heroImage,
+  }));
+  if (!related.length) return null;
 
   return (
     <section className="py-16 sm:py-24 bg-ivory/50 border-t border-royal/10">
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="eyebrow inline-flex items-center gap-1.5 rounded-full bg-mint px-3.5 py-1 text-xs text-royal">
-            <Compass className="h-3.5 w-3.5 text-saffron" /> More Iconic Journeys
-          </span>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-royal sm:text-4xl">
-            Explore Other Destinations
-          </h2>
-          <p className="mt-2 text-sm sm:text-base text-foreground/75">
-            Discover our other curated tours across northern India's celebrated heritage trail.
-          </p>
+            <Compass className="h-3.5 w-3.5 text-saffron" />{" "}<SiteText section="related-destinations" field="more-iconic-journeys">{"More Iconic Journeys"}</SiteText></span>
+          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-royal sm:text-4xl"><SiteText section="related-destinations" field="explore-other-destinations">{"Explore Other Destinations"}</SiteText></h2>
+          <p className="mt-2 text-sm sm:text-base text-foreground/75"><SiteText section="related-destinations" field="discover-our-other-curated-tours-across-northern">{"Discover our other curated tours across northern India's celebrated heritage trail."}</SiteText></p>
         </div>
 
         <div className="grid gap-6 sm:gap-8 md:grid-cols-3">
@@ -88,8 +98,7 @@ export function RelatedDestinations({ currentId }) {
                   <Link
                     href={dest.href}
                     className="inline-flex items-center gap-2 font-display text-sm font-bold text-saffron-deep transition-all group-hover:gap-3 group-hover:text-royal"
-                  >
-                    View Packages <ArrowRight className="h-4 w-4" />
+                  ><SiteText section="related-destinations" field="view-packages">{"View Packages"}</SiteText>{" "}<ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               </div>

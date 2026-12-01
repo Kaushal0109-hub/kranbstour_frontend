@@ -16,23 +16,16 @@ import { TourReviews } from "@/components/site/TourReviews";
 import { RelatedToursSection } from "@/components/site/RelatedToursSection";
 import { TourFinalCta } from "@/components/site/TourFinalCta";
 
-import {
-  getAllTourSlugs,
-  getRelatedTours,
-  getTourBySlug,
-} from "@/data/tours";
+import { findTour, getCatalog, relatedRecords } from "@/lib/travel-catalog";
 
 // ISR: Cache and revalidate every 1 hour (Option B)
 export const revalidate = 3600;
 
-export async function generateStaticParams() {
-  const slugs = getAllTourSlugs();
-  return slugs.map((slug) => ({ slug }));
-}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const tour = getTourBySlug(slug);
+  const { tours } = await getCatalog();
+  const tour = findTour(tours, slug);
 
   if (!tour) {
     return {
@@ -41,9 +34,9 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  const title = `${tour.title} | KranbsTour`;
+  const title = tour.seoTitle || `${tour.title} | KranbsTour`;
   const description =
-    tour.summary ||
+    tour.seoDescription || tour.summary ||
     tour.overview ||
     `Book ${tour.title} with KranbsTour. Licensed guides, private AC transport, and transparent pricing.`;
 
@@ -57,28 +50,28 @@ export async function generateMetadata({ params }) {
       type: "website",
       images: [
         {
-          url: tour.image,
+          url: tour.ogImage || tour.image,
           width: 1200,
           height: 630,
           alt: tour.imageAlt || tour.title,
         },
       ],
     },
-    alternates: {
-      canonical: `/tours/${tour.slug}`,
-    },
+    alternates: { canonical: `/tours/${tour.slug}` },
+    twitter: { card: "summary_large_image", title, description, images: [tour.ogImage || tour.image].filter(Boolean) },
   };
 }
 
 export default async function TourDetailPage({ params }) {
   const { slug } = await params;
-  const tour = getTourBySlug(slug);
+  const { tours, sections } = await getCatalog();
+  const tour = findTour(tours, slug);
 
   if (!tour) {
     notFound();
   }
 
-  const relatedTours = getRelatedTours(tour, 3);
+  const relatedTours = relatedRecords(tours, tour, tour.relatedTours, (other) => other.category === tour.category);
 
   const jsonLdTour = {
     "@context": "https://schema.org",
@@ -89,17 +82,21 @@ export default async function TourDetailPage({ params }) {
     touristType: ["Cultural Tourism", "Sightseeing"],
     offers: {
       "@type": "Offer",
-      price: String(tour.price || "45").replace(/[^0-9]/g, "") || "45",
-      priceCurrency: "USD",
+      ...(tour.price != null && Number.isFinite(Number(tour.price)) && {
+        price: Number(tour.price),
+        priceCurrency: tour.currency || "USD",
+      }),
       availability: "https://schema.org/InStock",
       validFrom: "2025-01-01",
       url: `https://kranbstour.com/tours/${tour.slug}`,
     },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: String(tour.rating || "4.9"),
-      reviewCount: String(tour.reviewCount || "120"),
-    },
+    ...(tour.reviewCount > 0 && {
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: tour.rating,
+        reviewCount: tour.reviewCount,
+      },
+    }),
     provider: {
       "@type": "TravelAgency",
       name: "KranbsTour",
@@ -112,7 +109,7 @@ export default async function TourDetailPage({ params }) {
       {/* Schema.org Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdTour) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdTour).replace(/</g, "\\u003c") }}
       />
 
       {/* Global Site Header */}
@@ -175,7 +172,7 @@ export default async function TourDetailPage({ params }) {
         <RelatedToursSection relatedTours={relatedTours} />
 
         {/* Final Conversion CTA */}
-        <TourFinalCta tour={tour} />
+        {sections["tour-final-cta"] && <TourFinalCta tour={tour} content={sections["tour-final-cta"]} />}
       </main>
 
       {/* Global Site Footer */}

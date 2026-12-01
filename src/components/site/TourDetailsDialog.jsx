@@ -5,8 +5,12 @@ import { ArrowUpRight, Check, Clock, MapPin, Minus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { categoryLabels, formatPrice } from "@/data/tours";
+import { useSiteContent } from "./SiteContent";
 
 export function TourDetailsDialog({ tour, open, onOpenChange }) {
+  const { settings } = useSiteContent();
+  const tel = (settings?.phone || settings?.phoneDisplay || "").replace(/[^+\d]/g, "");
+
   return (
     <DialogPrimitive.Root open={open && tour !== null} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -107,7 +111,7 @@ export function TourDetailsDialog({ tour, open, onOpenChange }) {
                   <p className="eyebrow text-muted-foreground">Price</p>
                   {tour.price ? (
                     <p className="mt-1 flex items-baseline gap-2 font-display text-4xl font-bold text-royal">
-                      {formatPrice(tour.price)}
+                      {formatPrice(tour.price, tour.currency)}
                       <span className="text-xs font-normal text-muted-foreground">/ person</span>
                     </p>
                   ) : (
@@ -120,15 +124,17 @@ export function TourDetailsDialog({ tour, open, onOpenChange }) {
                   </p>
                   <div className="mt-6 flex flex-col gap-3">
                     <Button asChild variant="saffron" size="pill-lg" className="w-full">
-                      <a
-                        href={`mailto:hello@kranbstour.com?subject=${encodeURIComponent(`Booking inquiry: ${tour.title}`)}`}
-                      >
+                      <a href={`/tours/${tour.slug || tour.id}#tour-enquiry`}>
                         Inquire About This Tour <ArrowUpRight />
                       </a>
                     </Button>
-                    <Button asChild variant="outline-royal" size="pill" className="w-full">
-                      <a href="tel:+910000000000">Call Our Travel Desk</a>
-                    </Button>
+                    {tel ? (
+                      <Button asChild variant="outline-royal" size="pill" className="w-full">
+                        <a href={`tel:${tel}`}>
+                          Call {settings?.phoneDisplay || settings?.phone || "Our Travel Desk"}
+                        </a>
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
 

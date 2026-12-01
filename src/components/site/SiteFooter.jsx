@@ -3,23 +3,10 @@ import { Facebook, Instagram, Mail, MapPin, Phone, Twitter, Youtube } from "luci
 
 import { Cloud, PaperPlane } from "./Decor";
 import { Logo } from "./Logo";
+import { getCatalog } from "@/lib/travel-catalog";
+import { contactConfig } from "@/data/contact-info";
+import { SiteText } from "./SiteContent";
 
-const quickLinks = [
-  { label: "Home", href: "/" },
-  { label: "Destinations", href: "/#destinations" },
-  { label: "Tour Packages", href: "/#packages" },
-  { label: "How It Works", href: "/#how" },
-  { label: "Why KranbsTour", href: "/#why" },
-  { label: "Travel Blog", href: "/blog" },
-  { label: "Contact Us", href: "/contact" },
-];
-
-const tourLinks = [
-  { label: "Agra Tours", href: "/agra-tours" },
-  { label: "Delhi Tours", href: "/delhi-tours" },
-  { label: "Jaipur Tours", href: "/jaipur-tours" },
-  { label: "Golden Triangle Tours", href: "/golden-triangle-tours" },
-];
 
 const socials = [
   { label: "Instagram", icon: Instagram },
@@ -28,7 +15,11 @@ const socials = [
   { label: "X (Twitter)", icon: Twitter },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const { menus, settings } = await getCatalog();
+  const contact = settings ?? contactConfig;
+  const quickLinks = menus.filter((item) => item.group === "footer");
+  const tourLinks = menus.filter((item) => item.group === "footer-tours");
   return (
     <footer id="contact" className="relative overflow-hidden bg-royal text-ivory">
       {/* Curved top edge */}
@@ -49,15 +40,12 @@ export function SiteFooter() {
             <Link href="/" aria-label="KranbsTour home" className="inline-block">
               <Logo plate imgClassName="h-12" />
             </Link>
-            <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/70">
-              KranbsTour crafts private journeys through Agra, Delhi and Jaipur — India&apos;s Golden
-              Triangle — with trusted local experts and genuine hospitality.
-            </p>
+            <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/70"><SiteText section="site-footer" field="kranbstour-crafts-private-journeys-through-agra-delhi">{"KranbsTour crafts private journeys through Agra, Delhi and Jaipur — India's Golden Triangle — with trusted local experts and genuine hospitality."}</SiteText></p>
             <div className="mt-8 flex gap-3">
               {socials.map((s) => (
                 <a
                   key={s.label}
-                  href="#contact"
+                  href={contact.socials?.find((link) => link.label === s.label)?.href || "#contact"}
                   aria-label={s.label}
                   className="grid h-11 w-11 place-items-center rounded-full bg-paper/10 text-ivory transition-all duration-300 hover:-translate-y-1 hover:bg-saffron hover:text-paper"
                 >
@@ -68,7 +56,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h3 className="font-display text-lg font-bold text-saffron">Quick Links</h3>
+            <h3 className="font-display text-lg font-bold text-saffron"><SiteText section="site-footer" field="quick-links">{"Quick Links"}</SiteText></h3>
             <ul className="mt-5 space-y-3">
               {quickLinks.map((l) => (
                 <li key={l.label}>
@@ -84,7 +72,7 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h3 className="font-display text-lg font-bold text-saffron">Our Tours</h3>
+            <h3 className="font-display text-lg font-bold text-saffron"><SiteText section="site-footer" field="our-tours">{"Our Tours"}</SiteText></h3>
             <ul className="mt-5 space-y-3">
               {tourLinks.map((l) => (
                 <li key={l.label}>
@@ -100,31 +88,27 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h3 className="font-display text-lg font-bold text-saffron">Contact Us</h3>
+            <h3 className="font-display text-lg font-bold text-saffron"><SiteText section="site-footer" field="contact-us">{"Contact Us"}</SiteText></h3>
             <ul className="mt-5 space-y-4 text-sm text-ivory/75">
               <li className="flex gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-saffron" />
-                Taj Ganj, Agra, Uttar Pradesh, India
-              </li>
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-saffron" />{contact.address?.formatted}</li>
               <li className="flex gap-3">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-saffron" />
-                <a href="tel:+910000000000" className="hover:text-saffron">
-                  +91 00000 00000
+                <a href={`tel:${contact.phone?.replace(/[^+\d]/g, "")}`} className="hover:text-saffron">
+                  {contact.phoneDisplay}
                 </a>
               </li>
               <li className="flex gap-3">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-saffron" />
-                <a href="mailto:hello@kranbstour.com" className="hover:text-saffron">
-                  hello@kranbstour.com
-                </a>
+                <a href={`mailto:${contact.email}`} className="hover:text-saffron">{contact.email}</a>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-14 flex flex-col gap-4 border-t border-ivory/10 pt-8 text-xs text-ivory/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} KranbsTour. All rights reserved.</p>
-          <p className="hand text-xl text-saffron">Agra ✦ Delhi ✦ Jaipur</p>
+          <p>© {new Date().getFullYear()}{" "}<SiteText section="site-footer" field="kranbstour-all-rights-reserved">{"KranbsTour. All rights reserved."}</SiteText></p>
+          <p className="hand text-xl text-saffron"><SiteText section="site-footer" field="agra-delhi-jaipur">{"Agra ✦ Delhi ✦ Jaipur"}</SiteText></p>
         </div>
       </div>
     </footer>

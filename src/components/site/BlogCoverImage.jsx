@@ -8,7 +8,7 @@ export function BlogCoverImage({ src, alt, caption, destination }) {
     <figure className="mx-auto max-w-[76rem] px-4 sm:px-6 lg:px-8 mt-3 mb-5">
       {/* 16:9 Responsive Cover Image with moderate rounding */}
       <div className="relative aspect-[16/9] w-full max-h-[480px] overflow-hidden rounded-2xl shadow-md bg-ivory">
-        <Image
+        <Image unoptimized
           src={src}
           alt={alt || "KranbsTour Travel Story"}
           fill

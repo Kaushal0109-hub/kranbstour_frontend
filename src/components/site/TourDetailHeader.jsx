@@ -138,18 +138,20 @@ export function TourDetailHeader({ tour }) {
 
         {/* Rating and Reviews */}
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-foreground/80">
+          {tour.reviewCount > 0 && <>
           <div className="flex items-center gap-1.5 text-saffron-deep font-bold">
             <div className="flex items-center text-saffron">
               {[...Array(5)].map((_, i) => (
                 <Star key={i} className="h-4 w-4 fill-current" />
               ))}
             </div>
-            <span>{tour.rating || 4.9}</span>
+            <span>{tour.rating}</span>
           </div>
           <span className="text-royal/30">•</span>
           <span className="font-medium text-royal">
-            {tour.reviewCount || 124} verified traveller reviews
+            {tour.reviewCount} traveller reviews
           </span>
+          </>}
           {tour.startingPoint && (
             <>
               <span className="text-royal/30">•</span>

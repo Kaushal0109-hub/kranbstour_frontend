@@ -15,24 +15,16 @@ import { BlogRelatedArticles } from "@/components/site/BlogRelatedArticles";
 import { BlogNewsletter } from "@/components/site/BlogNewsletter";
 import { BlogFinalCta } from "@/components/site/BlogFinalCta";
 
-import {
-  getAllArticleSlugs,
-  getArticleBySlug,
-  getTrendingArticles,
-  authors,
-} from "@/data/blog";
+import { findArticle, getCatalog, relatedRecords } from "@/lib/travel-catalog";
 
 // ISR: Cache and revalidate every 1 hour (Option B)
 export const revalidate = 3600;
 
-export async function generateStaticParams() {
-  const slugs = getAllArticleSlugs();
-  return slugs.map((slug) => ({ slug }));
-}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const { articles, authors, tours } = await getCatalog();
+  const article = findArticle(articles, slug);
 
   if (!article) {
     return {
@@ -58,7 +50,7 @@ export async function generateMetadata({ params }) {
       url: `https://kranbstour.com/blog/${article.slug}`,
       images: [
         {
-          url: article.coverImage,
+          url: article.ogImage || article.coverImage,
           alt: article.coverImageAlt || article.title,
         },
       ],
@@ -67,7 +59,7 @@ export async function generateMetadata({ params }) {
       card: "summary_large_image",
       title,
       description,
-      images: [article.coverImage],
+      images: [article.ogImage || article.coverImage].filter(Boolean),
     },
     alternates: {
       canonical: `/blog/${article.slug}`,
@@ -77,7 +69,8 @@ export async function generateMetadata({ params }) {
 
 export default async function BlogDetailPage({ params }) {
   const { slug } = await params;
-  const article = getArticleBySlug(slug);
+  const { articles, authors, tours, sections } = await getCatalog();
+  const article = findArticle(articles, slug);
 
   if (!article) {
     notFound();
@@ -90,7 +83,10 @@ export default async function BlogDetailPage({ params }) {
     bio: "Official editorial desk of KranbsTour, sharing verified monument advice and itinerary guides.",
   };
 
-  const trendingArticles = getTrendingArticles(article.slug, 5);
+  const trendingArticles = articles.filter((item) => item.slug !== article.slug && item.trending).slice(0, 5);
+  const relatedArticles = relatedRecords(articles, article, article.relatedArticleSlugs, (item) =>
+    item.destination === article.destination || item.categorySlug === article.categorySlug
+  );
 
   const breadcrumbs = [
     {
@@ -166,11 +162,11 @@ export default async function BlogDetailPage({ params }) {
       {/* Structured Data Scripts */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdArticle).replace(/</g, "\\u003c") }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumb).replace(/</g, "\\u003c") }}
       />
 
       {/* Global Navigation Header */}
@@ -215,6 +211,7 @@ export default async function BlogDetailPage({ params }) {
                 destinationInfo={article.destinationInfo}
                 destination={article.destination}
                 categorySlug={article.categorySlug}
+                destinationPath={article.destinationPath}
               />
 
               {/* Compact Author Byline */}
@@ -227,6 +224,7 @@ export default async function BlogDetailPage({ params }) {
 
               {/* Related Tour Packages (2-3 compact cards) */}
               <BlogRelatedTours
+                packages={tours}
                 relatedTourSlugs={article.relatedTourSlugs}
                 destination={article.destination}
               />
@@ -243,13 +241,13 @@ export default async function BlogDetailPage({ params }) {
         </div>
 
         {/* 5. More Stories You May Enjoy (3 compact cards) */}
-        <BlogRelatedArticles currentArticle={article} />
+        <BlogRelatedArticles related={relatedArticles} authors={authors} />
 
         {/* 6. Newsletter Subscription Dispatch */}
-        <BlogNewsletter />
+        {sections["blog-newsletter"] && <BlogNewsletter />}
 
         {/* 7. Final Travel Experience CTA */}
-        <BlogFinalCta />
+        {sections["blog-final-cta"] && <BlogFinalCta content={sections["blog-final-cta"]} />}
       </main>
 
       {/* Global Footer */}

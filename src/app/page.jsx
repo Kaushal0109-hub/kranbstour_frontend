@@ -1,3 +1,6 @@
+import { getCatalog } from "@/lib/travel-catalog";
+import { editorialMetadata } from "@/lib/editorial-metadata";
+import { safeJsonLd } from "@/lib/backend";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { Hero } from "@/components/site/Hero";
 import { PartnerWith } from "@/components/site/PartnerWith";
@@ -12,10 +15,8 @@ import { Testimonials } from "@/components/site/Testimonials";
 import { CtaBanner } from "@/components/site/CtaBanner";
 import { SiteFooter } from "@/components/site/SiteFooter";
 
-// ISR: Cache and revalidate every 1 hour (Option B)
-export const revalidate = 3600;
 
-export const metadata = {
+const defaultMetadata = {
   title: "KranbsTour — Private Tours to Agra, Delhi & Jaipur | Golden Triangle India",
   description:
     "Colourful, private journeys to the Taj Mahal, historic Delhi and royal Jaipur. Hand-crafted tour packages with licensed guides, luxury AC vehicles, and transparent pricing.",
@@ -31,18 +32,29 @@ export const metadata = {
   },
 };
 
-export default function HomePage() {
+const homepage = {
+  hero: Hero, marquee: Marquee, "partner-with": PartnerWith, "trust-strip": TrustStrip,
+  destinations: Destinations, "city-tours": CityTours, "golden-triangle": GoldenTriangle,
+  "why-choose": WhyChoose, "how-it-works": HowItWorks, testimonials: Testimonials, "cta-banner": CtaBanner,
+};
+
+export function generateMetadata() {
+  return editorialMetadata("home", defaultMetadata);
+}
+
+export default async function HomePage() {
+  const catalog = await getCatalog();
   const jsonLdOrganization = {
     "@context": "https://schema.org",
     "@type": "TravelAgency",
-    name: "KranbsTour",
+    name: catalog.settings?.companyName || "KranbsTour",
     url: "https://kranbstour.com",
-    logo: "https://kranbstour.com/kranbstour-logo.png",
+    logo: catalog.settings?.logo || "https://kranbstour.com/kranbstour-logo.png",
     image: "https://kranbstour.com/partners/trip.avif",
     description:
       "Premier private tour operator in India specializing in Taj Mahal, Agra, Delhi, and Jaipur luxury guided tours.",
-    telephone: "+91-9876543210",
-    email: "contact@kranbstour.com",
+    telephone: catalog.settings?.phone,
+    email: catalog.settings?.email,
     priceRange: "$$",
     address: {
       "@type": "PostalAddress",
@@ -67,22 +79,23 @@ export default function HomePage() {
       {/* Schema.org Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrganization) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLdOrganization) }}
       />
 
       <SiteHeader />
       <main>
-        <Hero />
-        <Marquee />
-        <PartnerWith />
-        <TrustStrip />
-        <Destinations />
-        <CityTours />
-        <GoldenTriangle />
-        <WhyChoose />
-        <HowItWorks />
-        <Testimonials />
-        <CtaBanner />
+        {catalog.homeSections.map((section) => {
+          const Section = homepage[section.slug];
+          if (!Section) return null;
+          const data = {
+            destinations: { destinations: catalog.destinationCards, exploreSpots: catalog.spots },
+            "city-tours": { packages: catalog.tours },
+            "golden-triangle": { packages: catalog.tours },
+            testimonials: { testimonials: catalog.testimonials },
+            "cta-banner": { settings: catalog.settings },
+          };
+          return <Section key={section.slug} content={section} {...data[section.slug]} />;
+        })}
       </main>
       <SiteFooter />
     </div>

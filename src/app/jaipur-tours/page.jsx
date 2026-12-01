@@ -1,9 +1,7 @@
 import { DestinationPageTemplate } from "@/components/site/DestinationPageTemplate";
+import { destinationMetadata } from "@/lib/destination-metadata";
 
-// ISR: Cache and revalidate every 1 hour (Option B)
-export const revalidate = 3600;
-
-export const metadata = {
+const defaultMetadata = {
   title: "Jaipur Tours & Pink City Sightseeing Packages | KranbsTour",
   description:
     "Immerse yourself in Rajasthan's royal heritage with guided tours to Amber Fort, City Palace, Hawa Mahal, and traditional bazaar walking trails in Jaipur.",
@@ -18,6 +16,10 @@ export const metadata = {
     canonical: "/jaipur-tours",
   },
 };
+
+export function generateMetadata() {
+  return destinationMetadata("jaipur", defaultMetadata);
+}
 
 export default function JaipurToursPage() {
   return <DestinationPageTemplate destinationKey="jaipur" />;

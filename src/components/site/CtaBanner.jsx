@@ -5,10 +5,12 @@ import airplaneImg from "@/assets/hero-airplane.png";
 import { images } from "@/data/tours";
 import { Cloud, LetsGoSticker } from "./Decor";
 import { Reveal } from "./Reveal";
+import { SiteText } from "./SiteContent";
+
 
 const airplane = airplaneImg?.src || airplaneImg;
 
-const photos = [
+const defaultPhotos = [
   {
     src: images.tajGoldenHour,
     alt: "Taj Mahal, Agra",
@@ -29,7 +31,8 @@ const photos = [
   },
 ];
 
-export function CtaBanner() {
+export function CtaBanner({ content, settings }) {
+  const photos = (content?.photos ?? defaultPhotos).map((item, index) => ({ ...defaultPhotos[index % defaultPhotos.length], ...item }));
   return (
     <section id="plan" className="relative bg-paper px-4 py-16 sm:px-6 sm:py-24 lg:px-10">
       <Reveal className="relative mx-auto max-w-[88rem] overflow-hidden rounded-[3rem] bg-royal px-6 py-16 text-ivory sm:px-12 sm:py-20 lg:px-16">
@@ -41,32 +44,30 @@ export function CtaBanner() {
 
         <div className="relative grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <p className="hand text-3xl text-saffron sm:text-4xl">Pack your bags!</p>
-            <h2 className="mt-3 text-[2.7rem] leading-[1] font-bold text-ivory sm:text-6xl xl:text-7xl">
-              Ready for Your Next <span className="text-saffron">Adventure?</span>
+            <p className="hand text-3xl text-saffron sm:text-4xl"><SiteText section="cta-banner" field="pack-your-bags">{"Pack your bags!"}</SiteText></p>
+            <h2 className="mt-3 text-[2.7rem] leading-[1] font-bold text-ivory sm:text-6xl xl:text-7xl"><SiteText section="cta-banner" field="ready-for-your-next">{"Ready for Your Next"}</SiteText>{" "}<span className="text-saffron"><SiteText section="cta-banner" field="adventure">{"Adventure?"}</SiteText></span>
             </h2>
-            <p className="mt-6 max-w-lg text-lg leading-relaxed text-ivory/80">
-              Discover Agra, Delhi, and Jaipur with unforgettable experiences from KranbsTour.
-            </p>
+            <p className="mt-6 max-w-lg text-lg leading-relaxed text-ivory/80"><SiteText section="cta-banner" field="discover-agra-delhi-and-jaipur-with-unforgettable">{"Discover Agra, Delhi, and Jaipur with unforgettable experiences from KranbsTour."}</SiteText></p>
             <div className="mt-10 flex flex-wrap items-center gap-5">
               <Link
-                href="#packages"
+                href={content?.packagesUrl || "#packages"}
                 className="btn-shine group inline-flex h-16 items-center gap-4 rounded-full bg-saffron py-2 pr-2 pl-8 font-display text-lg font-semibold text-paper shadow-saffron transition-all hover:-translate-y-0.5 hover:bg-saffron-deep"
-              >
-                Start Exploring
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-paper text-saffron transition-transform group-hover:rotate-[-45deg]">
+              ><SiteText section="cta-banner" field="start-exploring">{"Start Exploring"}</SiteText><span className="grid h-12 w-12 place-items-center rounded-full bg-paper text-saffron transition-transform group-hover:rotate-[-45deg]">
                   <ArrowRight className="h-5 w-5" />
                 </span>
               </Link>
               <div className="flex flex-col gap-1.5 text-sm text-ivory/80">
                 <a
-                  href="mailto:hello@kranbstour.com"
+                  href={`mailto:${settings?.email || "hello@kranbstour.com"}`}
                   className="flex items-center gap-2 hover:text-saffron"
                 >
-                  <Mail className="h-4 w-4 text-saffron" /> hello@kranbstour.com
+                  <Mail className="h-4 w-4 text-saffron" /> {settings?.email || "hello@kranbstour.com"}
                 </a>
-                <a href="tel:+910000000000" className="flex items-center gap-2 hover:text-saffron">
-                  <Phone className="h-4 w-4 text-saffron" /> +91 00000 00000
+                <a
+                  href={`tel:${(settings?.phone || settings?.phoneDisplay || "").replace(/[^+\d]/g, "")}`}
+                  className="flex items-center gap-2 hover:text-saffron"
+                >
+                  <Phone className="h-4 w-4 text-saffron" /> {settings?.phoneDisplay || settings?.phone || ""}
                 </a>
               </div>
             </div>

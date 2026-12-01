@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
-import { authors } from "@/data/blog";
 
 export function BlogCard({ article }) {
-  const author = authors[article.authorId] || {
+  const author = article.author ?? {
     name: "KranbsTour Teams",
     avatar: "/avatars/avatar-1.jpg",
   };

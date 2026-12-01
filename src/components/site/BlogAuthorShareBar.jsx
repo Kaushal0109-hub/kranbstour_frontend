@@ -35,7 +35,7 @@ export function BlogAuthorShareBar({ article, author }) {
         {/* Author Byline */}
         <div className="flex items-center gap-3">
           <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-saffron bg-ivory shadow-xs">
-            <Image
+            <Image unoptimized
               src={author?.avatar || "/avatars/avatar-1.jpg"}
               alt={author?.name || "KranbsTour Writer"}
               fill

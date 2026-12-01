@@ -72,7 +72,7 @@ export function BlogTrendingSidebar({
                   href={articleUrl}
                   className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-ivory border border-royal/10"
                 >
-                  <Image
+                  <Image unoptimized
                     src={article.coverImage}
                     alt={article.coverImageAlt || article.title}
                     fill

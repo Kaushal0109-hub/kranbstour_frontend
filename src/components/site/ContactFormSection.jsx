@@ -20,13 +20,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { images } from "@/data/tours";
 import { contactConfig } from "@/data/contact-info";
+import { SiteText } from "./SiteContent";
 
-export function ContactFormSection() {
+
+export function ContactFormSection({ content,  destinations , settings }) {
+  const defaultDestination = destinations[0]?.city ?? 'Other';
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
     phone: "",
-    destination: "Agra",
+    destination: defaultDestination,
     travelDate: "",
     travellers: "2",
     enquiryType: "Tour Package Enquiry",
@@ -100,7 +103,7 @@ export function ContactFormSection() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, website: new FormData(e.currentTarget).get("website") }),
       });
 
       const data = await response.json();
@@ -119,7 +122,7 @@ export function ContactFormSection() {
       console.error("Enquiry submission failed", err);
       setSubmitError(
         "Could not connect to the server. You can also reach us directly at " +
-          contactConfig.email
+          (settings ?? contactConfig).email
       );
     } finally {
       setIsSubmitting(false);
@@ -131,7 +134,7 @@ export function ContactFormSection() {
       fullName: "",
       email: "",
       phone: "",
-      destination: "Agra",
+      destination: defaultDestination,
       travelDate: "",
       travellers: "2",
       enquiryType: "Tour Package Enquiry",
@@ -150,32 +153,23 @@ export function ContactFormSection() {
           <div className="space-y-8">
             <div>
               <span className="eyebrow inline-flex items-center gap-1.5 rounded-full bg-saffron/15 px-3.5 py-1 text-xs text-saffron-deep">
-                <Compass className="h-3.5 w-3.5" /> Start Your Journey
-              </span>
-              <h2 className="mt-3 font-display text-3xl font-extrabold text-royal sm:text-4xl lg:text-5xl leading-tight">
-                Tell Us About Your Dream Trip
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-foreground/80 sm:text-lg">
-                Share your travel plans with us and let our team help you find the right experience.
-                Whether you have exact dates or just an idea, we will personalize the itinerary
-                around your interests.
-              </p>
+                <Compass className="h-3.5 w-3.5" />{" "}<SiteText section="contact-form-section" field="start-your-journey">{"Start Your Journey"}</SiteText></span>
+              <h2 className="mt-3 font-display text-3xl font-extrabold text-royal sm:text-4xl lg:text-5xl leading-tight"><SiteText section="contact-form-section" field="tell-us-about-your-dream-trip">{"Tell Us About Your Dream Trip"}</SiteText></h2>
+              <p className="mt-4 text-base leading-relaxed text-foreground/80 sm:text-lg"><SiteText section="contact-form-section" field="share-your-travel-plans-with-us-and">{"Share your travel plans with us and let our team help you find the right experience. Whether you have exact dates or just an idea, we will personalize the itinerary around your interests."}</SiteText></p>
             </div>
 
             {/* Destination Feature Card */}
             <div className="relative overflow-hidden rounded-[2.5rem] bg-paper p-3 shadow-photo">
               <div className="relative aspect-[16/10] overflow-hidden rounded-[2rem]">
                 <img
-                  src={images.tajArchway}
+                  src={content?.tajArchwayImage || images.tajArchway}
                   alt="Taj Mahal through Archway"
                   className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-royal/70 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 text-paper">
-                  <p className="hand text-2xl text-saffron">Private & Tailor-Made</p>
-                  <p className="font-display text-lg font-bold">
-                    Agra ✦ Delhi ✦ Jaipur ✦ Golden Triangle
-                  </p>
+                  <p className="hand text-2xl text-saffron"><SiteText section="contact-form-section" field="private-tailor-made">{"Private & Tailor-Made"}</SiteText></p>
+                  <p className="font-display text-lg font-bold"><SiteText section="contact-form-section" field="agra-delhi-jaipur-golden-triangle">{"Agra ✦ Delhi ✦ Jaipur ✦ Golden Triangle"}</SiteText></p>
                 </div>
               </div>
             </div>
@@ -187,13 +181,8 @@ export function ContactFormSection() {
                   <ShieldCheck className="h-5 w-5" />
                 </span>
                 <div>
-                  <h3 className="font-display font-bold text-royal text-sm sm:text-base">
-                    Personalized Travel Assistance
-                  </h3>
-                  <p className="mt-0.5 text-xs text-foreground/75 leading-relaxed">
-                    A dedicated destination specialist assigned to your inquiry to craft customized
-                    routes and schedules.
-                  </p>
+                  <h3 className="font-display font-bold text-royal text-sm sm:text-base"><SiteText section="contact-form-section" field="personalized-travel-assistance">{"Personalized Travel Assistance"}</SiteText></h3>
+                  <p className="mt-0.5 text-xs text-foreground/75 leading-relaxed"><SiteText section="contact-form-section" field="a-dedicated-destination-specialist-assigned-to-your">{"A dedicated destination specialist assigned to your inquiry to craft customized routes and schedules."}</SiteText></p>
                 </div>
               </div>
 
@@ -202,13 +191,8 @@ export function ContactFormSection() {
                   <Compass className="h-5 w-5 text-saffron" />
                 </span>
                 <div>
-                  <h3 className="font-display font-bold text-royal text-sm sm:text-base">
-                    Destination Guidance
-                  </h3>
-                  <p className="mt-0.5 text-xs text-foreground/75 leading-relaxed">
-                    Honest advice on best visiting times, crowd avoidance, weather seasons, and
-                    certified guides.
-                  </p>
+                  <h3 className="font-display font-bold text-royal text-sm sm:text-base"><SiteText section="contact-form-section" field="destination-guidance">{"Destination Guidance"}</SiteText></h3>
+                  <p className="mt-0.5 text-xs text-foreground/75 leading-relaxed"><SiteText section="contact-form-section" field="honest-advice-on-best-visiting-times-crowd">{"Honest advice on best visiting times, crowd avoidance, weather seasons, and certified guides."}</SiteText></p>
                 </div>
               </div>
 
@@ -217,13 +201,8 @@ export function ContactFormSection() {
                   <Sparkles className="h-5 w-5" />
                 </span>
                 <div>
-                  <h3 className="font-display font-bold text-royal text-sm sm:text-base">
-                    Easy & Transparent Tour Enquiries
-                  </h3>
-                  <p className="mt-0.5 text-xs text-foreground/75 leading-relaxed">
-                    Clear inclusions, zero hidden costs, and friendly communication every step of
-                    the way.
-                  </p>
+                  <h3 className="font-display font-bold text-royal text-sm sm:text-base"><SiteText section="contact-form-section" field="easy-transparent-tour-enquiries">{"Easy & Transparent Tour Enquiries"}</SiteText></h3>
+                  <p className="mt-0.5 text-xs text-foreground/75 leading-relaxed"><SiteText section="contact-form-section" field="clear-inclusions-zero-hidden-costs-and-friendly">{"Clear inclusions, zero hidden costs, and friendly communication every step of the way."}</SiteText></p>
                 </div>
               </div>
             </div>
@@ -232,13 +211,9 @@ export function ContactFormSection() {
           {/* Right Column: Premium Contact Form Card */}
           <div className="rounded-[2.5rem] border border-royal/10 bg-paper p-6 sm:p-9 shadow-photo relative">
             <div className="border-b border-royal/10 pb-5 mb-6">
-              <span className="eyebrow text-xs text-saffron-deep font-bold">Fast Response Guarantee</span>
-              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-royal mt-1">
-                Send Us an Enquiry
-              </h3>
-              <p className="text-xs sm:text-sm text-foreground/75 mt-1">
-                We&apos;ll be happy to help you plan your journey.
-              </p>
+              <span className="eyebrow text-xs text-saffron-deep font-bold"><SiteText section="contact-form-section" field="fast-response-guarantee">{"Fast Response Guarantee"}</SiteText></span>
+              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-royal mt-1"><SiteText section="contact-form-section" field="send-us-an-enquiry">{"Send Us an Enquiry"}</SiteText></h3>
+              <p className="text-xs sm:text-sm text-foreground/75 mt-1"><SiteText section="contact-form-section" field="we-ll-be-happy-to-help-you">{"We'll be happy to help you plan your journey."}</SiteText></p>
             </div>
 
             {submitted ? (
@@ -246,22 +221,17 @@ export function ContactFormSection() {
                 <div className="grid h-16 w-16 place-items-center rounded-full bg-mint/50 text-mint-deep mx-auto shadow-soft">
                   <CheckCircle2 className="h-8 w-8 stroke-[2.5]" />
                 </div>
-                <h4 className="font-display text-2xl font-bold text-royal">
-                  Enquiry Successfully Sent!
-                </h4>
-                <p className="text-sm text-foreground/80 max-w-md mx-auto leading-relaxed">
-                  Thank you, <strong>{formData.fullName}</strong>. We have received your inquiry for{" "}
-                  <strong>{formData.destination}</strong>. Our travel team will review your plans
-                  and get back to you shortly via email or phone.
-                </p>
+                <h4 className="font-display text-2xl font-bold text-royal"><SiteText section="contact-form-section" field="enquiry-successfully-sent">{"Enquiry Successfully Sent!"}</SiteText></h4>
+                <p className="text-sm text-foreground/80 max-w-md mx-auto leading-relaxed"><SiteText section="contact-form-section" field="thank-you">{"Thank you,"}</SiteText>{" "}<strong>{formData.fullName}</strong><SiteText section="contact-form-section" field="we-have-received-your-inquiry-for">{". We have received your inquiry for"}</SiteText>{" "}
+                  <strong>{formData.destination}</strong><SiteText section="contact-form-section" field="our-travel-team-will-review-your-plans">{". Our travel team will review your plans and get back to you shortly via email or phone."}</SiteText></p>
                 <div className="pt-4">
                   <Button type="button" variant="outline-royal" size="pill" onClick={handleReset}>
-                    <RotateCcw className="h-4 w-4" /> Send Another Enquiry
-                  </Button>
+                    <RotateCcw className="h-4 w-4" />{" "}<SiteText section="contact-form-section" field="send-another-enquiry">{"Send Another Enquiry"}</SiteText></Button>
                 </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs sm:text-sm">
+                <input hidden name="website" tabIndex={-1} autoComplete="off" />
                 {submitError && (
                   <div className="rounded-2xl bg-rose-50 p-4 border border-rose-200 text-xs text-rose-900 leading-relaxed">
                     {submitError}
@@ -271,8 +241,7 @@ export function ContactFormSection() {
                 {/* 1. Full Name */}
                 <div>
                   <label htmlFor={fullNameId} className="block font-semibold text-royal mb-1 flex items-center gap-1.5">
-                    <User className="h-3.5 w-3.5 text-saffron" />
-                    Full Name <span className="text-rose-500">*</span>
+                    <User className="h-3.5 w-3.5 text-saffron" /><SiteText section="contact-form-section" field="full-name">{"Full Name"}</SiteText>{" "}<span className="text-rose-500">*</span>
                   </label>
                   <input
                     id={fullNameId}
@@ -294,8 +263,7 @@ export function ContactFormSection() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor={emailId} className="block font-semibold text-royal mb-1 flex items-center gap-1.5">
-                      <Mail className="h-3.5 w-3.5 text-saffron" />
-                      Email Address <span className="text-rose-500">*</span>
+                      <Mail className="h-3.5 w-3.5 text-saffron" /><SiteText section="contact-form-section" field="email-address">{"Email Address"}</SiteText>{" "}<span className="text-rose-500">*</span>
                     </label>
                     <input
                       id={emailId}
@@ -315,8 +283,7 @@ export function ContactFormSection() {
 
                   <div>
                     <label htmlFor={phoneId} className="block font-semibold text-royal mb-1 flex items-center gap-1.5">
-                      <Phone className="h-3.5 w-3.5 text-saffron" />
-                      Phone Number <span className="text-rose-500">*</span>
+                      <Phone className="h-3.5 w-3.5 text-saffron" /><SiteText section="contact-form-section" field="phone-number">{"Phone Number"}</SiteText>{" "}<span className="text-rose-500">*</span>
                     </label>
                     <input
                       id={phoneId}
@@ -339,8 +306,7 @@ export function ContactFormSection() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor={destinationId} className="block font-semibold text-royal mb-1 flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 text-saffron" />
-                      Select Destination <span className="text-rose-500">*</span>
+                      <MapPin className="h-3.5 w-3.5 text-saffron" /><SiteText section="contact-form-section" field="select-destination">{"Select Destination"}</SiteText>{" "}<span className="text-rose-500">*</span>
                     </label>
                     <select
                       id={destinationId}
@@ -349,18 +315,16 @@ export function ContactFormSection() {
                       onChange={handleChange}
                       className="w-full rounded-2xl border border-royal/20 bg-ivory/40 px-3.5 py-2.5 text-royal font-medium focus:border-royal focus:outline-none"
                     >
-                      <option value="Agra">Agra (Taj Mahal Tours)</option>
-                      <option value="Delhi">Delhi (Capital Tours)</option>
-                      <option value="Jaipur">Jaipur (Pink City Tours)</option>
-                      <option value="Golden Triangle">Golden Triangle (Combined Circuit)</option>
+                      {destinations.map(({ id, city }) => (
+                        <option key={id} value={city}>{city}</option>
+                      ))}
+                      <option value="Other"><SiteText section="contact-form-section" field="other-or-undecided">{"Other or undecided"}</SiteText></option>
                     </select>
                   </div>
 
                   <div>
                     <label htmlFor={travelDateId} className="block font-semibold text-royal mb-1 flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5 text-saffron" />
-                      Preferred Travel Date
-                    </label>
+                      <Calendar className="h-3.5 w-3.5 text-saffron" /><SiteText section="contact-form-section" field="preferred-travel-date">{"Preferred Travel Date"}</SiteText></label>
                     <input
                       id={travelDateId}
                       type="date"
@@ -377,9 +341,7 @@ export function ContactFormSection() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label htmlFor={travellersId} className="block font-semibold text-royal mb-1 flex items-center gap-1.5">
-                      <Users className="h-3.5 w-3.5 text-saffron" />
-                      Number of Travellers
-                    </label>
+                      <Users className="h-3.5 w-3.5 text-saffron" /><SiteText section="contact-form-section" field="number-of-travellers">{"Number of Travellers"}</SiteText></label>
                     <select
                       id={travellersId}
                       name="travellers"
@@ -387,21 +349,19 @@ export function ContactFormSection() {
                       onChange={handleChange}
                       className="w-full rounded-2xl border border-royal/20 bg-ivory/40 px-3.5 py-2.5 text-royal font-medium focus:border-royal focus:outline-none"
                     >
-                      <option value="1">1 Person (Solo)</option>
-                      <option value="2">2 People (Couple / Pair)</option>
-                      <option value="3">3 People</option>
-                      <option value="4">4 People (Small Family)</option>
-                      <option value="5">5 People</option>
-                      <option value="6-10">6–10 People (Group)</option>
-                      <option value="10+">10+ People (Large Group)</option>
+                      <option value="1"><SiteText section="contact-form-section" field="1-person-solo">{"1 Person (Solo)"}</SiteText></option>
+                      <option value="2"><SiteText section="contact-form-section" field="2-people-couple-pair">{"2 People (Couple / Pair)"}</SiteText></option>
+                      <option value="3"><SiteText section="contact-form-section" field="3-people">{"3 People"}</SiteText></option>
+                      <option value="4"><SiteText section="contact-form-section" field="4-people-small-family">{"4 People (Small Family)"}</SiteText></option>
+                      <option value="5"><SiteText section="contact-form-section" field="5-people">{"5 People"}</SiteText></option>
+                      <option value="6-10"><SiteText section="contact-form-section" field="6-10-people-group">{"6–10 People (Group)"}</SiteText></option>
+                      <option value="10+"><SiteText section="contact-form-section" field="10-people-large-group">{"10+ People (Large Group)"}</SiteText></option>
                     </select>
                   </div>
 
                   <div>
                     <label htmlFor={enquiryTypeId} className="block font-semibold text-royal mb-1 flex items-center gap-1.5">
-                      <HelpCircle className="h-3.5 w-3.5 text-saffron" />
-                      Type of Enquiry
-                    </label>
+                      <HelpCircle className="h-3.5 w-3.5 text-saffron" /><SiteText section="contact-form-section" field="type-of-enquiry">{"Type of Enquiry"}</SiteText></label>
                     <select
                       id={enquiryTypeId}
                       name="enquiryType"
@@ -409,11 +369,11 @@ export function ContactFormSection() {
                       onChange={handleChange}
                       className="w-full rounded-2xl border border-royal/20 bg-ivory/40 px-3.5 py-2.5 text-royal font-medium focus:border-royal focus:outline-none"
                     >
-                      <option value="Tour Package Enquiry">Tour Package Enquiry</option>
-                      <option value="Customized Tour">Customized Private Tour</option>
-                      <option value="Golden Triangle Tour">Golden Triangle Tour</option>
-                      <option value="General Question">General Question</option>
-                      <option value="Other">Other</option>
+                      <option value="Tour Package Enquiry"><SiteText section="contact-form-section" field="tour-package-enquiry">{"Tour Package Enquiry"}</SiteText></option>
+                      <option value="Customized Tour"><SiteText section="contact-form-section" field="customized-private-tour">{"Customized Private Tour"}</SiteText></option>
+                      <option value="Golden Triangle Tour"><SiteText section="contact-form-section" field="golden-triangle-tour">{"Golden Triangle Tour"}</SiteText></option>
+                      <option value="General Question"><SiteText section="contact-form-section" field="general-question">{"General Question"}</SiteText></option>
+                      <option value="Other"><SiteText section="contact-form-section" field="other">{"Other"}</SiteText></option>
                     </select>
                   </div>
                 </div>
@@ -421,8 +381,7 @@ export function ContactFormSection() {
                 {/* 8. Message */}
                 <div>
                   <label htmlFor={messageId} className="block font-semibold text-royal mb-1 flex items-center gap-1.5">
-                    <MessageSquare className="h-3.5 w-3.5 text-saffron" />
-                    Your Message <span className="text-rose-500">*</span>
+                    <MessageSquare className="h-3.5 w-3.5 text-saffron" /><SiteText section="contact-form-section" field="your-message">{"Your Message"}</SiteText>{" "}<span className="text-rose-500">*</span>
                   </label>
                   <textarea
                     id={messageId}
@@ -451,20 +410,15 @@ export function ContactFormSection() {
                   >
                     {isSubmitting ? (
                       <span className="flex items-center gap-2">
-                        <span className="h-4 w-4 rounded-full border-2 border-paper border-t-transparent animate-spin" />
-                        Sending Your Enquiry...
-                      </span>
+                        <span className="h-4 w-4 rounded-full border-2 border-paper border-t-transparent animate-spin" /><SiteText section="contact-form-section" field="sending-your-enquiry">{"Sending Your Enquiry..."}</SiteText></span>
                     ) : (
-                      <span className="flex items-center gap-2">
-                        Send My Enquiry <ArrowRight className="h-4 w-4" />
+                      <span className="flex items-center gap-2"><SiteText section="contact-form-section" field="send-my-enquiry">{"Send My Enquiry"}</SiteText>{" "}<ArrowRight className="h-4 w-4" />
                       </span>
                     )}
                   </Button>
                 </div>
 
-                <p className="text-[0.68rem] text-center text-muted-foreground pt-1">
-                  🔒 We respect your privacy. Your information is strictly used for tour coordination.
-                </p>
+                <p className="text-[0.68rem] text-center text-muted-foreground pt-1"><SiteText section="contact-form-section" field="we-respect-your-privacy-your-information-is">{"🔒 We respect your privacy. Your information is strictly used for tour coordination."}</SiteText></p>
               </form>
             )}
           </div>

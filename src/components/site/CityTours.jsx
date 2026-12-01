@@ -4,14 +4,15 @@ import { useCallback, useEffect, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 
-import { images, packages } from "@/data/tours";
+import { images } from "@/data/tours";
 import { cn } from "@/lib/utils";
 import { Cloud, LocationBadge, Squiggle } from "./Decor";
 import { Reveal } from "./Reveal";
 import { TourCard } from "./TourCard";
-import { TourDetailsDialog } from "./TourDetailsDialog";
+import { SiteText, useSiteContent } from "./SiteContent";
 
-const sections = [
+
+const defaultSections = [
   {
     category: "agra",
     city: "Agra",
@@ -50,8 +51,13 @@ const sections = [
   },
 ];
 
-function CityCarousel({ section, onView }) {
-  const tours = packages.filter((p) => p.category === section.category);
+function CityCarousel({ section, packages }) {
+  const { settings } = useSiteContent();
+  const email = settings?.email || "hello@kranbstour.com";
+
+  const tours = section.selectedTours?.length
+    ? section.selectedTours.map((slug) => packages.find((tour) => tour.slug === slug)).filter(Boolean)
+    : packages.filter((tour) => tour.destinationSlug === section.category);
   const [ref, api] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps" });
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(false);
@@ -128,9 +134,7 @@ function CityCarousel({ section, onView }) {
             <a
               href={`/${section.category}-tours`}
               className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-saffron-deep transition-all hover:gap-2.5 hover:text-royal"
-            >
-              View all {section.city} packages →
-            </a>
+            ><SiteText section="city-tours" field="view-all">{"View all"}</SiteText>{" "}{section.city}{" "}<SiteText section="city-tours" field="packages">{"packages →"}</SiteText></a>
           </div>
 
           <figure className="relative mt-10 hidden h-64 w-52 rotate-[-4deg] overflow-hidden arch border-4 border-paper shadow-photo transition-transform duration-700 hover:rotate-0 lg:block">
@@ -179,12 +183,12 @@ function CityCarousel({ section, onView }) {
                   key={tour.id}
                   className="min-w-0 shrink-0 grow-0 basis-[86%] sm:basis-[calc(50%-0.65rem)] xl:basis-[calc(43%-0.65rem)]"
                 >
-                  <TourCard tour={tour} onView={onView} />
+                  <TourCard tour={tour} />
                 </div>
               ))}
               <div className="min-w-0 shrink-0 grow-0 basis-[86%] sm:basis-[calc(50%-0.65rem)] xl:basis-[calc(43%-0.65rem)]">
                 <a
-                  href={`mailto:hello@kranbstour.com?subject=${encodeURIComponent(`Custom ${section.city} tour`)}`}
+                  href={`mailto:${email}?subject=${encodeURIComponent(`Custom ${section.city} tour`)}`}
                   className="group relative flex h-full min-h-[30rem] flex-col justify-between overflow-hidden rounded-[2rem] bg-royal p-8 text-ivory transition-all duration-500 hover:-translate-y-2 hover:shadow-lift"
                 >
                   <div className="pointer-events-none absolute -right-16 -bottom-16 h-64 w-64 rounded-full border-[28px] border-saffron/25 transition-transform duration-700 group-hover:scale-110" />
@@ -192,15 +196,10 @@ function CityCarousel({ section, onView }) {
                     <Sparkles className="h-6 w-6" />
                   </span>
                   <div className="relative">
-                    <p className="hand text-3xl text-saffron">Made just for you</p>
-                    <h3 className="mt-2 text-3xl font-bold text-ivory">
-                      Plan a custom {section.city} trip
-                    </h3>
-                    <p className="mt-3 text-ivory/75">
-                      Tell us your dates and interests and we&apos;ll shape a journey around you.
-                    </p>
-                    <span className="mt-6 inline-flex items-center gap-2 font-display font-semibold text-saffron">
-                      Ask our team{" "}
+                    <p className="hand text-3xl text-saffron"><SiteText section="city-tours" field="made-just-for-you">{"Made just for you"}</SiteText></p>
+                    <h3 className="mt-2 text-3xl font-bold text-ivory"><SiteText section="city-tours" field="plan-a-custom">{"Plan a custom"}</SiteText>{" "}{section.city}{" "}<SiteText section="city-tours" field="trip">{"trip"}</SiteText></h3>
+                    <p className="mt-3 text-ivory/75"><SiteText section="city-tours" field="tell-us-your-dates-and-interests-and">{"Tell us your dates and interests and we'll shape a journey around you."}</SiteText></p>
+                    <span className="mt-6 inline-flex items-center gap-2 font-display font-semibold text-saffron"><SiteText section="city-tours" field="ask-our-team">{"Ask our team"}</SiteText>{" "}
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>
                   </div>
@@ -212,9 +211,7 @@ function CityCarousel({ section, onView }) {
             <a
               href={`/${section.category}-tours`}
               className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-saffron-deep transition-all hover:gap-2.5 hover:text-royal"
-            >
-              View all {section.city} packages →
-            </a>
+            ><SiteText section="city-tours" field="view-all-2">{"View all"}</SiteText>{" "}{section.city}{" "}<SiteText section="city-tours" field="packages-2">{"packages →"}</SiteText></a>
           </div>
 
         </Reveal>
@@ -223,21 +220,19 @@ function CityCarousel({ section, onView }) {
   );
 }
 
-/** Agra, Delhi and Jaipur tour carousels, sharing one details popup. */
-export function CityTours() {
-  const [selected, setSelected] = useState(null);
-  const [open, setOpen] = useState(false);
-  const onView = (tour) => {
-    setSelected(tour);
-    setOpen(true);
-  };
+/** Agra, Delhi and Jaipur tour carousels. */
+export function CityTours({ packages , content }) {
+  const sections = (content?.sections ?? defaultSections).map((item, index) => {
+    const fallback = defaultSections.find((section) => section.category === item.destinationSlug)
+      || defaultSections[index % defaultSections.length];
+    return { ...fallback, ...item, category: item.destinationSlug || fallback.category };
+  });
 
   return (
     <div id="packages">
       {sections.map((section) => (
-        <CityCarousel key={section.category} section={section} onView={onView} />
+        <CityCarousel key={section.category} section={section} packages={packages} />
       ))}
-      <TourDetailsDialog tour={selected} open={open} onOpenChange={setOpen} />
     </div>
   );
 }

@@ -8,13 +8,14 @@ import airplaneImg from "@/assets/hero-airplane.png";
 import { images } from "@/data/tours";
 import { cn } from "@/lib/utils";
 import { Cloud, LetsGoSticker, LocationBadge, PaperPlane, RingSticker, Squiggle } from "./Decor";
+import { SiteText } from "./SiteContent";
+
 
 const airplane = airplaneImg?.src || airplaneImg;
-const cities = ["Agra", "Delhi", "Jaipur"];
+const defaultCities = ["Agra", "Delhi", "Jaipur"];
 
 /** Types and deletes the current city name, then moves to the next one. */
-function useTypingCity(index, onDone) {
-  const word = cities[index] ?? "Agra";
+function useTypingCity(word, onDone) {
   const [text, setText] = useState(word);
   const [phase, setPhase] = useState("hold");
 
@@ -26,7 +27,7 @@ function useTypingCity(index, onDone) {
     }
     setText("");
     setPhase("typing");
-  }, [index]);
+  }, [word]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -54,12 +55,13 @@ function useTypingCity(index, onDone) {
   return text;
 }
 
-export function Hero() {
+export function Hero({ content }) {
+  const cities = content?.cities?.length ? content.cities : defaultCities;
   const [index, setIndex] = useState(0);
   const next = () => setIndex((i) => (i + 1) % cities.length);
-  const prev = () => setIndex((i) => (i + cities.length - 1) % cities.length);
-  const [advance] = useState(() => () => setIndex((i) => (i + 1) % cities.length));
-  const typed = useTypingCity(index, advance);
+  const prev = () => setIndex((i) => ((i % cities.length) + cities.length - 1) % cities.length);
+  const [advance] = useState(() => () => setIndex((i) => i + 1));
+  const typed = useTypingCity(cities[index % cities.length], advance);
 
   return (
     <section id="top" className="relative isolate overflow-hidden bg-hero-gradient">
@@ -117,18 +119,13 @@ export function Hero() {
             <span className="h-24 w-px bg-mint-deep/40" />
           </div>
 
-          <p className="hand flex items-center gap-3 text-[32px] text-saffron sm:text-[41.6px]">
-            Explore India&apos;s Treasures
-            <PaperPlane className="hidden h-12 w-16 -translate-y-3 animate-drift sm:block" />
+          <p className="hand flex items-center gap-3 text-[32px] text-saffron sm:text-[41.6px]"><SiteText section="hero" field="explore-india-s-treasures">{"Explore India's Treasures"}</SiteText><PaperPlane className="hidden h-12 w-16 -translate-y-3 animate-drift sm:block" />
           </p>
 
           <h1 className="mt-3 text-[3.1rem] leading-[0.98] font-bold text-royal sm:text-[4.6rem] lg:text-[4.9rem] xl:text-[5.9rem]">
-            <span className="sr-only">Your Dream Tour to Agra, Delhi and Jaipur</span>
-            <span aria-hidden className="block">
-              Your Dream
-            </span>
-            <span aria-hidden className="block whitespace-nowrap">
-              Tour to{" "}
+            <span className="sr-only"><SiteText section="hero" field="your-dream-tour-to-agra-delhi-and">{"Your Dream Tour to Agra, Delhi and Jaipur"}</SiteText></span>
+            <span aria-hidden className="block"><SiteText section="hero" field="your-dream">{"Your Dream"}</SiteText></span>
+            <span aria-hidden className="block whitespace-nowrap"><SiteText section="hero" field="tour-to">{"Tour to"}</SiteText>{" "}
               <span className="relative inline-block text-saffron">
                 <span className="absolute inset-x-0 bottom-[0.08em] -z-10 h-[0.32em] rounded-full bg-mint" />
                 {typed}
@@ -138,18 +135,13 @@ export function Hero() {
           </h1>
           <Squiggle className="mt-2 h-4 w-48 sm:w-64" />
 
-          <p className="mt-7 max-w-xl text-base leading-relaxed text-ink/75 sm:text-lg">
-            Discover the magic of Agra, explore the vibrant streets of Delhi, and experience the
-            royal charm of Jaipur with unforgettable journeys by KranbsTour.
-          </p>
+          <p className="mt-7 max-w-xl text-base leading-relaxed text-ink/75 sm:text-lg"><SiteText section="hero" field="discover-the-magic-of-agra-explore-the">{"Discover the magic of Agra, explore the vibrant streets of Delhi, and experience the royal charm of Jaipur with unforgettable journeys by KranbsTour."}</SiteText></p>
 
           <div className="mt-9 flex flex-wrap items-center gap-5 sm:gap-7 hidden md:block">
             <Link
               href="#destinations"
               className="btn-shine group inline-flex h-16 items-center gap-4 rounded-full bg-saffron py-2 pr-2 pl-8 font-display text-lg font-semibold text-paper shadow-saffron transition-all duration-300 hover:-translate-y-0.5 hover:bg-saffron-deep"
-            >
-              Discover Now
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-paper text-saffron transition-transform duration-300 group-hover:rotate-[-45deg]">
+            ><SiteText section="hero" field="discover-now">{"Discover Now"}</SiteText><span className="grid h-12 w-12 place-items-center rounded-full bg-paper text-saffron transition-transform duration-300 group-hover:rotate-[-45deg]">
                 <ArrowRight className="h-5 w-5" />
               </span>
             </Link>
@@ -160,9 +152,7 @@ export function Hero() {
               <span className="relative grid h-16 w-16 place-items-center rounded-full bg-paper text-saffron shadow-soft transition-transform duration-300 group-hover:scale-110">
                 <span className="absolute inset-0 animate-ping rounded-full bg-paper/70 [animation-duration:2.4s]" />
                 <Play className="relative h-5 w-5 fill-current" />
-              </span>
-              How It Works?
-            </a>
+              </span><SiteText section="hero" field="how-it-works">{"How It Works?"}</SiteText></a>
           </div>
 
           {/* Indicators */}
@@ -196,7 +186,7 @@ export function Hero() {
             <div className="h-full w-full rounded-[999px] bg-paper p-2.5 shadow-photo sm:p-4">
               <div className="relative h-full w-full overflow-hidden rounded-[999px] shadow-[inset_0_0_0_6px_var(--ivory-deep)]">
                 <img
-                  src={images.tajMahal}
+                  src={content?.tajImage || images.tajMahal}
                   alt="The Taj Mahal at sunrise seen through an airplane window"
                   width={1024}
                   height={1280}
@@ -215,7 +205,7 @@ export function Hero() {
           {/* Delhi */}
           <figure className="group absolute top-[3%] left-[44%] z-0 h-[74%] w-[27%] animate-float-slower overflow-hidden arch border-4 border-paper shadow-photo [animation-delay:-3s]">
             <img
-              src={images.indiaGate}
+              src={content?.delhiImage || images.indiaGate}
               alt="India Gate in New Delhi at blue hour"
               width={1024}
               height={1280}
@@ -230,7 +220,7 @@ export function Hero() {
           {/* Jaipur */}
           <figure className="group absolute top-[20%] right-[0%] z-0 h-[70%] w-[26%] animate-float-slow overflow-hidden arch border-4 border-paper shadow-photo [animation-delay:-5s]">
             <img
-              src={images.hawaMahal}
+              src={content?.jaipurImage || images.hawaMahal}
               alt="Hawa Mahal's pink sandstone facade in Jaipur"
               width={1024}
               height={1280}
@@ -244,7 +234,7 @@ export function Hero() {
 
           {/* Airplane crossing the collage */}
           <img
-            src={airplane}
+            src={content?.airplaneImage || airplane}
             alt=""
             aria-hidden
             width={1100}

@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, Clock, Sparkles } from "lucide-react";
-import { authors } from "@/data/blog";
 
 export function FeaturedBlogCard({ article }) {
   if (!article) return null;
 
-  const author = authors[article.authorId] || {
+  const author = article.author ?? {
     name: "KranbsTour Editorial Team",
     role: "Travel Specialists",
     avatar: "/avatars/avatar-1.jpg",

@@ -7,12 +7,11 @@ import { BlogListing } from "@/components/site/BlogListing";
 import { BlogInspirationBanner } from "@/components/site/BlogInspirationBanner";
 import { BlogNewsletter } from "@/components/site/BlogNewsletter";
 import { BlogFinalCta } from "@/components/site/BlogFinalCta";
-import { getAllArticles, getFeaturedArticle } from "@/data/blog";
+import { getCatalog } from "@/lib/travel-catalog";
+import { editorialMetadata } from "@/lib/editorial-metadata";
 
-// ISR: Cache and revalidate every 1 hour (Option B)
-export const revalidate = 3600;
 
-export const metadata = {
+const defaultMetadata = {
   title: "Travel Stories, Guides & Insider Tips | KranbsTour India Blog",
   description:
     "Discover authentic destination guides, sunrise photography tips, cultural history, and practical advice for the Taj Mahal, Agra, Delhi, and Jaipur from local historians.",
@@ -28,9 +27,14 @@ export const metadata = {
   },
 };
 
-export default function BlogListingPage() {
-  const articles = getAllArticles();
-  const featuredArticle = getFeaturedArticle() || articles[0];
+export function generateMetadata() {
+  return editorialMetadata("blog", defaultMetadata);
+}
+
+export default async function BlogListingPage() {
+  const { articles: records, blogCategories, sections } = await getCatalog();
+  const articles = records.filter((article) => article.status !== "draft");
+  const featuredArticle = articles.find((article) => article.featured) ?? articles[0];
 
   const breadcrumbs = [
     {
@@ -49,22 +53,22 @@ export default function BlogListingPage() {
         <Breadcrumb items={breadcrumbs} showRoot={false} />
 
         {/* 1. Travel Editorial Hero Section */}
-        <BlogHero />
+        {sections["blog-hero"] && <BlogHero content={sections["blog-hero"]} />}
 
         {/* 2. Featured / Editor's Pick Article Banner */}
         {featuredArticle && <FeaturedBlogCard article={featuredArticle} />}
 
         {/* 3. Main Articles Grid with Filters, Search, and Pagination */}
-        <BlogListing initialArticles={articles} />
+        <BlogListing initialArticles={articles} categories={blogCategories} />
 
         {/* 4. Creative Inspiration Promotional Banner */}
-        <BlogInspirationBanner />
+        {sections["blog-inspiration-banner"] && <BlogInspirationBanner content={sections["blog-inspiration-banner"]} />}
 
         {/* 5. Email Travel Dispatch Newsletter */}
-        {/* <BlogNewsletter /> */}
+        <BlogNewsletter />
 
         {/* 6. Final Travel Experience CTA */}
-        <BlogFinalCta />
+        {sections["blog-final-cta"] && <BlogFinalCta content={sections["blog-final-cta"]} />}
       </main>
 
       {/* Global Footer */}

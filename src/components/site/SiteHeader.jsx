@@ -8,9 +8,13 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
-import { navItems } from "./nav";
+import { useSiteContent } from "./SiteContent";
+import { SiteText } from "./SiteContent";
+
 
 export function SiteHeader() {
+  const { menus, settings } = useSiteContent();
+  const navItems = (menus ?? []).filter((item) => (item.group || "header") === "header");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -58,8 +62,7 @@ export function SiteHeader() {
 
         <div className="flex shrink-0 items-center gap-2">
           <Button asChild variant="saffron" size="pill" className="hidden sm:inline-flex">
-            <Link href="/#plan">
-              Book Now <ArrowUpRight />
+            <Link href={settings?.headerCtaUrl || "/#plan"}>{settings?.headerCtaText || <SiteText section="site-header" field="book-now">Book Now</SiteText>}{" "}<ArrowUpRight />
             </Link>
           </Button>
 
@@ -85,11 +88,9 @@ export function SiteHeader() {
                     <X className="h-5 w-5" />
                   </DialogPrimitive.Close>
                 </div>
-                <DialogPrimitive.Title className="sr-only">Menu</DialogPrimitive.Title>
-                <DialogPrimitive.Description className="sr-only">
-                  Site navigation
-                </DialogPrimitive.Description>
-                <p className="hand mt-10 text-3xl text-saffron">Where to next?</p>
+                <DialogPrimitive.Title className="sr-only"><SiteText section="site-header" field="menu">{"Menu"}</SiteText></DialogPrimitive.Title>
+                <DialogPrimitive.Description className="sr-only"><SiteText section="site-header" field="site-navigation">{"Site navigation"}</SiteText></DialogPrimitive.Description>
+                <p className="hand mt-10 text-3xl text-saffron"><SiteText section="site-header" field="where-to-next">{"Where to next?"}</SiteText></p>
                 <nav aria-label="Mobile" className="mt-4 flex-1">
                   <ul className="space-y-2">
                     {navItems.map((item) => (
@@ -111,8 +112,7 @@ export function SiteHeader() {
 
                 <div className="mt-auto border-t border-royal/10 pt-6">
                   <Button asChild variant="saffron" size="pill-lg" className="w-full">
-                    <Link href="/#plan" onClick={() => setOpen(false)}>
-                      Book Now <ArrowUpRight />
+                    <Link href={settings?.headerCtaUrl || "/#plan"} onClick={() => setOpen(false)}>{settings?.headerCtaText || <SiteText section="site-header" field="book-now-2">Book Now</SiteText>}{" "}<ArrowUpRight />
                     </Link>
                   </Button>
                 </div>

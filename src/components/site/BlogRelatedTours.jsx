@@ -1,12 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Star, Clock, ArrowRight } from "lucide-react";
-import { getTourBySlug, packages } from "@/data/tours";
+import { findTour } from "@/lib/travel-catalog";
 import { Button } from "@/components/ui/button";
 
-export function BlogRelatedTours({ relatedTourSlugs = [], destination = "" }) {
+export function BlogRelatedTours({ relatedTourSlugs = [], destination = "", packages }) {
   let tours = (relatedTourSlugs || [])
-    .map((slug) => getTourBySlug(slug))
+    .map((slug) => findTour(packages, slug))
     .filter(Boolean);
 
   if (tours.length === 0) {
@@ -53,7 +53,7 @@ export function BlogRelatedTours({ relatedTourSlugs = [], destination = "" }) {
             >
               {/* Image */}
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-ivory">
-                <Image
+                <Image unoptimized
                   src={tour.image}
                   alt={tour.title}
                   fill
@@ -70,13 +70,13 @@ export function BlogRelatedTours({ relatedTourSlugs = [], destination = "" }) {
 
               {/* Body */}
               <div className="flex flex-1 flex-col p-4 space-y-2">
-                <div className="flex items-center gap-1 text-[11px] text-saffron font-bold">
+                {tour.reviewCount > 0 && <div className="flex items-center gap-1 text-[11px] text-saffron font-bold">
                   <Star className="h-3 w-3 fill-current" />
-                  <span className="text-royal font-display">{tour.rating || 4.9}</span>
+                  <span className="text-royal font-display">{tour.rating}</span>
                   <span className="text-foreground/50 font-normal">
-                    ({tour.reviewCount || 120})
+                    ({tour.reviewCount})
                   </span>
-                </div>
+                </div>}
 
                 <h4 className="font-display text-sm font-bold text-royal line-clamp-2 leading-snug group-hover:text-saffron-deep transition-colors">
                   <Link href={detailUrl}>{tour.title}</Link>
