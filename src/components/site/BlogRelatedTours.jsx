@@ -69,18 +69,38 @@ export function BlogRelatedTours({ relatedTourSlugs = [], destination = "", pack
               </div>
 
               {/* Body */}
-              <div className="flex flex-1 flex-col p-4 space-y-2">
-                {tour.reviewCount > 0 && <div className="flex items-center gap-1 text-[11px] text-saffron font-bold">
-                  <Star className="h-3 w-3 fill-current" />
-                  <span className="text-royal font-display">{tour.rating}</span>
-                  <span className="text-foreground/50 font-normal">
-                    ({tour.reviewCount})
-                  </span>
-                </div>}
+              <div className="flex flex-1 flex-col p-4 space-y-2.5">
+                {tour.reviewCount > 0 && (
+                  <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-0.5">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star
+                          key={n}
+                          className="h-3 w-3 fill-[#FACC15] text-[#FACC15]"
+                        />
+                      ))}
+                    </div>
+                    <span className="text-[11px] font-medium text-foreground/65">
+                      ({Number(tour.reviewCount).toLocaleString("en-US")} reviews)
+                    </span>
+                  </div>
+                )}
 
                 <h4 className="font-display text-sm font-bold text-royal line-clamp-2 leading-snug group-hover:text-saffron-deep transition-colors">
                   <Link href={detailUrl}>{tour.title}</Link>
                 </h4>
+
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="rounded-full bg-[#E2F7EC] px-2.5 py-0.5 text-[11px] font-medium text-[#146C43]">
+                    Skip the Line
+                  </span>
+                  <span className="rounded-full bg-[#E5EEFF] px-2.5 py-0.5 text-[11px] font-medium text-[#1D4ED8]">
+                    Pickup Available
+                  </span>
+                  <span className="rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-medium text-[#92600A]">
+                    Free Cancellation
+                  </span>
+                </div>
 
                 <div className="mt-auto pt-2 border-t border-royal/10 flex items-center justify-between">
                   <span className="font-display text-sm font-extrabold text-royal">

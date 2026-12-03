@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { TourDetailHeader } from "@/components/site/TourDetailHeader";
+import { TourBreadcrumb, TourDetailHeader } from "@/components/site/TourDetailHeader";
 import { TourGallery } from "@/components/site/TourGallery";
 import { StickyBookingCard } from "@/components/site/StickyBookingCard";
 import { TourAbout } from "@/components/site/TourAbout";
@@ -14,6 +14,7 @@ import { TourImportantInfo } from "@/components/site/TourImportantInfo";
 import { TourFaqAccordion } from "@/components/site/TourFaqAccordion";
 import { TourReviews } from "@/components/site/TourReviews";
 import { RelatedToursSection } from "@/components/site/RelatedToursSection";
+import { TrustStrip } from "@/components/site/TrustStrip";
 import { TourFinalCta } from "@/components/site/TourFinalCta";
 
 import { findTour, getCatalog, relatedRecords } from "@/lib/travel-catalog";
@@ -116,11 +117,14 @@ export default async function TourDetailPage({ params }) {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Title, Breadcrumb & Key Information Bar */}
-        <TourDetailHeader tour={tour} />
+        {/* Breadcrumb Navigation */}
+        <TourBreadcrumb tour={tour} />
 
         {/* 5-Photo Image Gallery & Fullscreen Lightbox */}
         <TourGallery gallery={tour.gallery} tourTitle={tour.title} />
+
+        {/* Title, Badges & Key Information Bar */}
+        <TourDetailHeader tour={tour} showBreadcrumb={false} />
 
         {/* Two-Column Layout: Main Content (Left) & Sticky Booking Card (Right) */}
         <section className="py-10 sm:py-14 bg-paper">
@@ -167,6 +171,9 @@ export default async function TourDetailPage({ params }) {
             </div>
           </div>
         </section>
+
+        {/* Travel With Confidence Section */}
+        <TrustStrip content={sections["trust-strip"]} />
 
         {/* Related Tours ("You May Also Like") */}
         <RelatedToursSection relatedTours={relatedTours} />

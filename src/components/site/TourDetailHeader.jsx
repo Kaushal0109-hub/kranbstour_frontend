@@ -16,7 +16,37 @@ import {
   UserCheck,
 } from "lucide-react";
 
-export function TourDetailHeader({ tour }) {
+export function TourBreadcrumb({ tour }) {
+  const destinationHref = `/${tour.category}-tours`;
+  return (
+    <div className="bg-paper pt-4 pb-1">
+      <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
+        <nav aria-label="Breadcrumb">
+          <ol className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-medium text-foreground/70">
+            <li>
+              <Link href="/" className="flex items-center gap-1 hover:text-saffron text-royal">
+                <Home className="h-3.5 w-3.5" />
+                <span>Home</span>
+              </Link>
+            </li>
+            <li className="text-royal/30">/</li>
+            <li>
+              <Link href={destinationHref} className="hover:text-saffron text-royal">
+                {tour.destination}
+              </Link>
+            </li>
+            <li className="text-royal/30">/</li>
+            <li className="font-semibold text-saffron-deep truncate max-w-[280px] sm:max-w-md">
+              {tour.title}
+            </li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+export function TourDetailHeader({ tour, showBreadcrumb = true }) {
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -47,29 +77,31 @@ export function TourDetailHeader({ tour }) {
   const destinationHref = `/${tour.category}-tours`;
 
   return (
-    <section className="bg-paper border-b border-royal/10 pt-4 pb-6 sm:pb-8">
+    <section className={`bg-paper border-b border-royal/10 ${showBreadcrumb ? "pt-4" : "pt-2"} pb-6 sm:pb-8`}>
       <div className="mx-auto max-w-[88rem] px-4 sm:px-6 lg:px-10">
         {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="mb-4">
-          <ol className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-medium text-foreground/70">
-            <li>
-              <Link href="/" className="flex items-center gap-1 hover:text-saffron text-royal">
-                <Home className="h-3.5 w-3.5" />
-                <span>Home</span>
-              </Link>
-            </li>
-            <li className="text-royal/30">/</li>
-            <li>
-              <Link href={destinationHref} className="hover:text-saffron text-royal">
-                {tour.destination}
-              </Link>
-            </li>
-            <li className="text-royal/30">/</li>
-            <li className="font-semibold text-saffron-deep truncate max-w-[280px] sm:max-w-md">
-              {tour.title}
-            </li>
-          </ol>
-        </nav>
+        {showBreadcrumb && (
+          <nav aria-label="Breadcrumb" className="mb-4">
+            <ol className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-medium text-foreground/70">
+              <li>
+                <Link href="/" className="flex items-center gap-1 hover:text-saffron text-royal">
+                  <Home className="h-3.5 w-3.5" />
+                  <span>Home</span>
+                </Link>
+              </li>
+              <li className="text-royal/30">/</li>
+              <li>
+                <Link href={destinationHref} className="hover:text-saffron text-royal">
+                  {tour.destination}
+                </Link>
+              </li>
+              <li className="text-royal/30">/</li>
+              <li className="font-semibold text-saffron-deep truncate max-w-[280px] sm:max-w-md">
+                {tour.title}
+              </li>
+            </ol>
+          </nav>
+        )}
 
         {/* Top Badges & Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -164,51 +196,40 @@ export function TourDetailHeader({ tour }) {
         </div>
 
         {/* Quick Information Specs Bar */}
-        <div className="mt-6 flex flex-wrap items-center gap-3 sm:gap-4 rounded-2xl bg-ivory/80 p-3 sm:p-4 border border-royal/10 text-xs sm:text-sm font-medium text-royal">
-          <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-paper shadow-xs text-saffron">
-              <Clock className="h-4 w-4" />
+        <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-royal/10 bg-[#FAF5EB] p-3.5 text-xs font-semibold text-royal sm:grid-cols-3 lg:grid-cols-5 sm:gap-4 sm:px-5 sm:py-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-mint text-mint-deep">
+              <UserCheck className="h-3.5 w-3.5" />
             </span>
-            <div>
-              <p className="text-[0.65rem] uppercase text-muted-foreground font-semibold">Duration</p>
-              <p className="font-bold text-royal">{tour.duration}</p>
-            </div>
+            <span>Private Tour</span>
           </div>
 
-          <div className="hidden sm:block h-7 w-px bg-royal/10" />
-
-          <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-paper shadow-xs text-mint-deep">
-              <UserCheck className="h-4 w-4" />
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-peach text-saffron-deep">
+              <Sparkles className="h-3.5 w-3.5" />
             </span>
-            <div>
-              <p className="text-[0.65rem] uppercase text-muted-foreground font-semibold">Tour Type</p>
-              <p className="font-bold text-royal">Private & Chauffeur Driven</p>
-            </div>
+            <span>Licensed Guide</span>
           </div>
 
-          <div className="hidden md:block h-7 w-px bg-royal/10" />
-
-          <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-paper shadow-xs text-royal">
-              <Globe className="h-4 w-4 text-saffron" />
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-sky text-sky-deep">
+              <Clock className="h-3.5 w-3.5" />
             </span>
-            <div>
-              <p className="text-[0.65rem] uppercase text-muted-foreground font-semibold">Languages</p>
-              <p className="font-bold text-royal">English, Hindi + Options</p>
-            </div>
+            <span>{tour.duration ? `${tour.duration} • Flexible` : "Flexible Booking"}</span>
           </div>
 
-          <div className="hidden lg:block h-7 w-px bg-royal/10" />
-
-          <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-paper shadow-xs text-mint-deep">
-              <ShieldCheck className="h-4 w-4" />
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#FEF2D6] text-saffron-deep">
+              <Globe className="h-3.5 w-3.5" />
             </span>
-            <div>
-              <p className="text-[0.65rem] uppercase text-muted-foreground font-semibold">Cancellation</p>
-              <p className="font-bold text-royal">Free up to 24h prior</p>
-            </div>
+            <span>Instant Confirmation</span>
+          </div>
+
+          <div className="col-span-2 sm:col-span-1 flex items-center gap-2.5">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-mint text-mint-deep">
+              <ShieldCheck className="h-3.5 w-3.5" />
+            </span>
+            <span>Free Cancellation</span>
           </div>
         </div>
       </div>

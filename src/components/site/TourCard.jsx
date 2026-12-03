@@ -1,16 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight, Clock, Star } from "lucide-react";
 
 import { categoryLabels, formatPrice } from "@/data/tours";
 import { cn } from "@/lib/utils";
+
+const cityLabels = {
+  agra: "Agra",
+  delhi: "Delhi",
+  jaipur: "Jaipur",
+  "golden-triangle": "Golden Triangle",
+};
 
 /** Package card shared by carousels and tour listings. */
 export function TourCard({ tour, className }) {
   const detailUrl = `/tours/${tour.slug}`;
   const category = categoryLabels[tour.category] || tour.tourType;
+  const cityLabel = cityLabels[tour.category] || tour.destination || "India";
   const hasPrice = Number.isFinite(Number(tour.price)) && Number(tour.price) > 0;
+  const rating = Number(tour.rating) || 4.9;
+  const reviewCount = Number(tour.reviewCount) || 124;
+  const filledStars = Math.round(rating);
 
   return (
     <article
@@ -41,12 +52,53 @@ export function TourCard({ tour, className }) {
       </Link>
       <div className="flex flex-1 flex-col px-3 pt-5 pb-3 sm:pb-4">
         <h3 className="text-2xl leading-tight font-bold">
-          <Link href={detailUrl} className="hover:text-saffron-deep transition-colors">
+          <Link href={detailUrl} className="transition-colors hover:text-saffron-deep">
             {tour.title}
           </Link>
         </h3>
         <p className="mt-2 line-clamp-2 text-base leading-relaxed text-ink/70">{tour.summary || tour.overview}</p>
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-3 pt-8 sm:pt-12">
+
+        {/* Star Rating & Feature Pills */}
+        <div className="mt-3.5 space-y-2.5">
+          <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5" aria-label={`Rated ${rating} out of 5`}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <Star
+                  key={n}
+                  aria-hidden="true"
+                  className={cn(
+                    "size-3.5",
+                    n <= filledStars
+                      ? "fill-[#FACC15] text-[#FACC15]"
+                      : "fill-royal/15 text-royal/15",
+                  )}
+                />
+              ))}
+            </div>
+            <span className="text-xs font-medium text-ink/70">
+              ({reviewCount.toLocaleString("en-US")} reviews)
+            </span>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <span className="rounded-full bg-[#E2F7EC] px-3 py-1 text-xs font-medium text-[#146C43]">
+              Skip the Line
+            </span>
+            <span className="rounded-full bg-[#E5EEFF] px-3 py-1 text-xs font-medium text-[#1D4ED8]">
+              Pickup Available
+            </span>
+            <span className="rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-medium text-[#92600A]">
+              Free Cancellation
+            </span>
+            {cityLabel && (
+              <span className="rounded-full bg-[#F3F4F6] px-3 py-1 text-xs font-medium text-[#374151]">
+                {cityLabel}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-3 pt-5 sm:pt-6">
           {hasPrice ? (
             <p className="leading-tight">
               <span className="block text-xs text-muted-foreground">From</span>

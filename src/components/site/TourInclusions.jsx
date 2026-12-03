@@ -14,7 +14,7 @@ export function TourInclusions({ inclusions = [], exclusions = [] }) {
 
       <div className="mt-6 grid gap-6 sm:grid-cols-2">
         {/* Inclusions Card */}
-        <div className="rounded-3xl border border-mint/70 bg-mint/15 p-6 sm:p-7 shadow-xs">
+        <div className="rounded-3xl border border-emerald-200/70 bg-[#EFFBF4] p-6 sm:p-7 shadow-xs">
           <h3 className="font-display text-lg font-bold text-mint-deep flex items-center gap-2">
             <span className="grid h-5 w-5 place-items-center rounded-full bg-mint-deep text-paper text-xs">
               ✓
@@ -32,17 +32,17 @@ export function TourInclusions({ inclusions = [], exclusions = [] }) {
         </div>
 
         {/* Exclusions Card */}
-        <div className="rounded-3xl border border-royal/10 bg-ivory/50 p-6 sm:p-7 shadow-xs">
-          <h3 className="font-display text-lg font-bold text-royal/80 flex items-center gap-2">
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-royal/20 text-royal text-xs">
+        <div className="rounded-3xl border border-rose-200/70 bg-[#FFF5F5] p-6 sm:p-7 shadow-xs">
+          <h3 className="font-display text-lg font-bold text-rose-800 flex items-center gap-2">
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-rose-100 text-rose-600 text-xs font-bold">
               ✕
             </span>
             What&apos;s Excluded
           </h3>
           <ul className="mt-4 space-y-3">
             {exclusions.map((item, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-muted-foreground">
-                <Minus className="h-4 w-4 shrink-0 text-royal/40 mt-0.5" />
+              <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-rose-950/75">
+                <Minus className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
                 <span>{item}</span>
               </li>
             ))}
